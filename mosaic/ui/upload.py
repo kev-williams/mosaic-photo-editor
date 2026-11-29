@@ -1,6 +1,7 @@
 """Upload page: quick jobs with the crop editor and a large before / after preview."""
 from __future__ import annotations
 
+import html
 import io
 import os
 import zipfile
@@ -13,7 +14,7 @@ from .. import core, history, native
 from ..core import EYE_Y, Source
 from ..paths import INPUT_DIR, OUTPUT_DIR
 from .common import (EDIT_MAX, adj_key, adjustments, before_image, cached_crop, crop_editor, current_settings,
-                     fill_pads, fingerprint, has_effect, hist_row, human, metrics, preview_html, progress_note,
+                     editor_fill, fill_pads, panel_head, fingerprint, has_effect, hist_row, human, metrics, preview_html, progress_note,
                      release, resolve_duplicates, seen_badge, thumb_grid)
 
 IMAGE_TYPES = sorted(e[1:] for e in core.INPUT_EXTS)
@@ -102,45 +103,56 @@ def editor_area(sel: str, item, base: str, seen_row):
         return
     auto = o.crop_box if box is None else cached_crop(sel, mkey, src, src_obj.filename, s, base, None).crop_box
     pad = fill_pads(o.src_size, s)
-    left, right = st.columns(2, gap="large")
-    with left:
-        if s.crop.ratio:
-            guide = EYE_Y if (s.crop.slug == "profile" and s.anchor == "face") else None
-            height = crop_editor(key, sel, mkey, src, o.src_size, auto, s.crop.ratio, pad,
-                                 s.bg_color if s.white_bg else None, guide)
-        else:                                           # no cropping: show the original, nothing to adjust
-            w, h = o.src_size
-            height = int(min(EDIT_MAX[1], EDIT_MAX[0] * h / w))
-            st.markdown(preview_html(before_image(sel, mkey, src, s, tuple(o.crop_box)), "image/jpeg", height),
+    with st.container(key="mpe-ws"):
+        left, right = st.columns(2, gap="large")
+        ew = height = 0
+        with left:
+            if s.crop.ratio:
+                panel_head("Crop")
+                guide = EYE_Y if (s.crop.slug == "profile" and s.anchor == "face") else None
+                ew, height = crop_editor(key, sel, mkey, src, o.src_size, auto, s.crop.ratio, pad, editor_fill(s), guide)
+            else:                                       # no cropping: show the original, nothing to adjust
+                panel_head("Original")
+                w, h = o.src_size
+                height = int(min(EDIT_MAX[1], EDIT_MAX[0] * h / w))
+                ew = int(height * w / h)
+                st.markdown(preview_html(before_image(sel, mkey, src, s, tuple(o.crop_box)), "image/jpeg", height,
+                                         ew / height), unsafe_allow_html=True)
+                st.caption("Cropping is off (Shape: None), so the whole photo is kept.")
+        with right:
+            effect = has_effect(s)
+            with st.container(horizontal=True, vertical_alignment="center", key="mpe-result-head"):
+                panel_head("Result")
+                if effect:
+                    st.segmented_control("Compare", ["After", "Before"], default="After", key=f"cmp-{sel}",
+                                         label_visibility="collapsed", width="content")
+            view = (st.session_state.get(f"cmp-{sel}") or "After") if effect else "After"
+            if view == "Before":
+                st.markdown(preview_html(before_image(sel, mkey, src, s, tuple(o.crop_box)), "image/jpeg", height,
+                                         ew / height), unsafe_allow_html=True)
+            else:
+                st.markdown(preview_html(o.data, o.mime, height, ew / height), unsafe_allow_html=True)
+            q = f"<span>Quality <b>{o.quality}</b></span>" if o.quality else ""
+            st.markdown(f'<div class="mpe-file" title="{html.escape(o.folder)}/{html.escape(o.filename)}">'
+                        f'{html.escape(o.filename)}</div>'
+                        f'<div class="mpe-meta"><span><b>{o.out_size[0]} × {o.out_size[1]}</b> px</span>'
+                        f'<span><b>{human(o.bytes_out)}</b> from {human(o.bytes_in)}</span>{q}'
+                        f'<span>from {o.src_size[0]} × {o.src_size[1]}</span></div>'
+                        + (f'<div class="mpe-note">{html.escape(o.note)}</div>' if o.note else ""),
                         unsafe_allow_html=True)
-            st.caption("Original. Cropping is off (Shape: None), so the whole photo is kept.")
-    with right:
-        view = st.session_state.get(f"cmp-{sel}") or "After" if has_effect(s) else "After"
-        if view == "Before":
-            st.markdown(preview_html(before_image(sel, mkey, src, s, tuple(o.crop_box)), "image/jpeg", height),
-                        unsafe_allow_html=True)
-        else:
-            st.markdown(preview_html(o.data, o.mime, height), unsafe_allow_html=True)
-        if has_effect(s):
-            st.segmented_control("Compare", ["After", "Before"], default="After", key=f"cmp-{sel}",
-                                 label_visibility="collapsed")
-        st.markdown(f'<div class="mpe-info"><b>{o.folder}/{o.filename}</b><br>'
-                    f'{o.src_size[0]}x{o.src_size[1]} to <b>{o.out_size[0]}x{o.out_size[1]}</b> · '
-                    f'{human(o.bytes_in)} to <b>{human(o.bytes_out)}</b>'
-                    + (f" · quality {o.quality}" if o.quality else "")
-                    + (f"<br>{o.note}" if o.note else "") + "</div>", unsafe_allow_html=True)
-        fp = fingerprint(sel, mkey, src)
-        with st.container(horizontal=True, vertical_alignment="center", gap="small"):
-            st.download_button("Download", o.data, o.filename, o.mime, key=f"dl-{sel}", type="primary",
-                               on_click=_record, args=("download", src_obj, fp, o, s))
-            st.button("Save to Output folder", key=f"save-{sel}", on_click=_save, args=(src_obj, fp, o, s))
-            seen_badge(seen_row)
-        saved = st.session_state.pop("up_saved", None)
-        if saved:
-            c1, c2 = st.columns([3, 1], vertical_alignment="center")
-            c1.caption(f"Saved to `{saved}`")
-            if native.IS_MAC and c2.button("Show in Finder", type="tertiary", key=f"reveal-{sel}"):
-                native.reveal(saved)
+            fp = fingerprint(sel, mkey, src)
+            with st.container(horizontal=True, vertical_alignment="center", gap="small"):
+                st.download_button("Download", o.data, o.filename, o.mime, key=f"dl-{sel}", type="primary",
+                                   icon=":material/download:", on_click=_record, args=("download", src_obj, fp, o, s))
+                st.button("Save to Output", key=f"save-{sel}", icon=":material/save:", on_click=_save,
+                          args=(src_obj, fp, o, s), help=f"Save into {OUTPUT_DIR}/{o.folder}")
+                seen_badge(seen_row)
+            saved = st.session_state.pop("up_saved", None)
+            if saved:
+                c1, c2 = st.columns([3, 1], vertical_alignment="center")
+                c1.caption(f"Saved to `{saved}`")
+                if native.IS_MAC and c2.button("Show in Finder", type="tertiary", key=f"reveal-{sel}"):
+                    native.reveal(saved)
 
 
 def upload_page():

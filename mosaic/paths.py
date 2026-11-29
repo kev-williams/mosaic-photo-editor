@@ -49,6 +49,7 @@ LOG_DIR = _env_path("MOSAIC_LOG_DIR") or (HOME / "Library" / "Logs" / APP_NAME i
 MODELS_DIR = STATE_DIR / "models"
 HISTORY_DB = STATE_DIR / "history.sqlite3"
 ADJ_FILE = STATE_DIR / "crop-adjustments.json"
+PREFS_FILE = STATE_DIR / "preferences.json"
 RECENT_FILE = STATE_DIR / "recent-folders.json"
 RECENT_OUT_FILE = STATE_DIR / "recent-destinations.json"
 

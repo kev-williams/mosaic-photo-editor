@@ -13,7 +13,7 @@ from PIL import Image
 
 from mosaic import APP_NAME, __version__, ai, history
 from mosaic.ui.batch import batch_page
-from mosaic.ui.common import session_id, styles
+from mosaic.ui.common import session_id, styles, theme_mode, theme_switch
 from mosaic.ui.sidebar import settings_panel
 from mosaic.ui.upload import upload_page
 
@@ -33,10 +33,22 @@ def _startup():
     history.prune()
     if os.environ.get("MOSAIC_AI_PRELOAD", "1") != "0":
         ai.warm_up_async()                              # AI models load in the background, ready when needed
+    parent = int(os.environ.get("MOSAIC_PARENT_PID", "0") or 0)
+    if parent:
+        threading.Thread(target=_parent_watchdog, args=(parent,), daemon=True).start()
     idle = int(os.environ.get("MOSAIC_IDLE_EXIT", "0") or 0)
     if idle:
         threading.Thread(target=_idle_watchdog, args=(idle,), daemon=True).start()
     return True
+
+
+def _parent_watchdog(parent: int):
+    """App window mode: stop the server as soon as the launcher that started it is gone (for example
+    after Cmd+Q or a crash), so no server keeps running with the AI models loaded."""
+    while True:
+        time.sleep(2)
+        if os.getppid() != parent:
+            os._exit(0)
 
 
 def _idle_watchdog(idle_s: int):
@@ -56,8 +68,10 @@ def _idle_watchdog(idle_s: int):
 
 
 st.set_page_config(page_title=APP_NAME, page_icon=_page_icon(), layout="wide")
-st.logo(str(ASSETS / "logo.svg"), size="large", icon_image=str(ASSETS / "icon.svg"))
+st.logo(str(ASSETS / ("logo-dark.svg" if theme_mode() == "dark" else "logo.svg")), size="large",
+        icon_image=str(ASSETS / "icon.svg"))
 styles()
+theme_switch()
 _startup()
 session_id()
 

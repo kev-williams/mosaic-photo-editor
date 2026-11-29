@@ -14,14 +14,16 @@ from PIL import Image
 
 from .. import ai, core, history
 from ..core import Output, Settings, Source
-from ..paths import ADJ_FILE, read_json, write_json
-from .components import crop_frame, crop_frame_value, thumb_clicked, thumb_tiles
+from ..paths import ADJ_FILE, PREFS_FILE, read_json, write_json
+from .components import crop_frame, crop_frame_value, theme_toggle, thumb_clicked, thumb_tiles
 
 PRIMARY = "#C8343E"       # Persian / candy-apple red
 DEEP = "#8E2430"          # headings
 GRADIENT = "linear-gradient(120deg, #B8263A 0%, #D9453B 45%, #E06A35 100%)"   # red to sienna orange
 PEACH = "#FFF1E9"
-EDIT_MAX = (520, 560)    # px, crop editor canvas
+AMBER = "#F2A93B"         # dark theme accent
+AMBER_GRADIENT = "linear-gradient(120deg, #E08E1B 0%, #F2A93B 55%, #F7C46C 100%)"
+EDIT_MAX = (760, 600)    # px, crop editor canvas at most (it scales down to fit its column)
 WORK_DRAFT = 2400        # px, decode size used while editing (enough for every preset)
 
 
@@ -44,7 +46,9 @@ def styles():
     # in the app window / on a Mac, the Browse button takes the place of the uploader's own button
     hide_upload_button = ('.st-key-up_files [data-testid="stFileUploaderDropzone"] > button,'
                           '.st-key-up_files [data-testid="stFileUploaderDropzone"] > span > button'
-                          ' { visibility: hidden; }' if native.can_pick() else "")
+                          ' { display: none; }'
+                          '.st-key-up_files [data-testid="stFileUploaderDropzone"] > div { margin-top: 4.1rem; }'
+                          if native.can_pick() else "")
     st.markdown(f"""
 <style>
   /* keep the page clear of the top navigation bar */
@@ -53,14 +57,18 @@ def styles():
   [data-testid="stSidebarLogo"], [data-testid="stHeaderLogo"] {{ height: 3.1rem; max-width: 15.5rem; }}
   [data-testid="stSidebarHeader"] {{ padding-top: 1rem; padding-bottom: 1rem; height: auto; }}
   /* big drop area for photos */
-  .st-key-up_files [data-testid="stFileUploaderDropzone"] {{ position: relative; height: 13rem;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .9rem;
+  /* fixed rows: title, Browse button (placed over the reserved row), then the hint or the file chips,
+     so loaded files never end up under the button */
+  .st-key-up_files [data-testid="stFileUploaderDropzone"] {{ position: relative; min-height: 13rem; height: auto;
+      display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 0;
+      padding: 2.25rem 1.5rem 1.5rem;
       border: 2px dashed #E9B7A3; background: #FFF7F2; text-align: center; }}
   .st-key-up_files [data-testid="stFileUploaderDropzone"]::before {{ content: "Drop photos here";
       font-weight: 600; font-size: 1.05rem; color: {DEEP}; }}
   .st-key-up_files [data-testid="stFileUploaderDropzone"]:hover {{ border-color: {PRIMARY}; background: #FFF1E9; }}
   .st-key-up_files [data-testid="stFileUploaderDropzone"] > div {{ order: 3; width: 100%; text-align: center;
       justify-content: center; flex: none; height: auto; min-height: 0; padding: 0; margin: 0; }}
+  .st-key-up_files [data-testid="stFileChips"] {{ flex-wrap: wrap; justify-content: center; gap: .5rem; }}
   .st-key-up_files [data-testid="stFileUploaderDropzone"] > div * {{ text-align: center; justify-content: center; }}
   .st-key-up_files [data-testid="stFileUploaderDropzone"] > button,
   .st-key-up_files [data-testid="stFileUploaderDropzone"] > span {{ order: 2; }}
@@ -69,7 +77,7 @@ def styles():
   [data-testid="stLayoutWrapper"]:has(> .st-key-up-browse-slot), .st-key-up-browse-slot {{ height: 0;
       overflow: visible; position: relative; z-index: 3; margin-bottom: -1rem; }}
   .st-key-up-browse-slot {{ justify-content: center; }}
-  .st-key-up-browse-slot [data-testid="stButton"] {{ position: absolute; left: 50%; top: 5.375rem;
+  .st-key-up-browse-slot [data-testid="stButton"] {{ position: absolute; left: 50%; top: 4.5rem;
       transform: translateX(-50%); width: auto; }}
   .mpe-hint {{ display: inline-flex; align-items: center; justify-content: center; width: 1.15rem; height: 1.15rem;
       border-radius: 50%; border: 1.5px solid #B9978C; color: #8E6A60; font-size: .72rem; font-weight: 700;
@@ -91,9 +99,37 @@ def styles():
   .st-key-apply-bar button[kind="primary"] {{ background: {GRADIENT}; border: 0; }}
   .st-key-apply-bar button[kind="primary"]:disabled {{ background: #F2CFC0; color: #fff; }}
   /* previews: 1px outline so white backgrounds still show the frame edge (display only) */
-  .mpe-preview {{ display: flex; align-items: center; justify-content: center; border-radius: 6px;
-      background: {PEACH}; overflow: hidden; }}
-  .mpe-preview img {{ max-width: 100%; max-height: 100%; box-shadow: 0 0 0 1px #A8A8A8; }}
+  .mpe-preview {{ position: relative; display: flex; align-items: center; justify-content: center;
+      border-radius: 8px; background: #1E1917; overflow: hidden; padding: 14px; box-sizing: border-box; }}
+  .mpe-preview img {{ max-width: 100%; max-height: 100%; box-shadow: 0 1px 3px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.35); }}
+  .mpe-busy {{ position: absolute; top: 10px; right: 10px; padding: 3px 9px 3px 22px; border-radius: 999px;
+      background: rgba(20,14,12,.82); color: #fff; font-size: .72rem; font-weight: 600; opacity: 0;
+      transition: opacity .15s ease .25s; pointer-events: none; }}
+  .mpe-busy::before {{ content: ""; position: absolute; left: 8px; top: 50%; width: 8px; height: 8px; margin-top: -5px;
+      border-radius: 50%; border: 1.5px solid #fff; border-right-color: transparent; animation: mpe-spin .7s linear infinite; }}
+  @keyframes mpe-spin {{ to {{ transform: rotate(360deg); }} }}
+  /* editor workspace: no fade while the result refreshes, a quiet "Updating" badge instead */
+  .st-key-mpe-ws [data-stale="true"], .st-key-fd-editor [data-stale="true"] {{ opacity: 1 !important;
+      transition: none !important; }}
+  .st-key-mpe-ws [data-stale="true"] .mpe-busy, .st-key-fd-editor [data-stale="true"] .mpe-busy {{ opacity: 1; }}
+  .st-key-mpe-ws [data-testid="stCustomComponentV2"], .st-key-mpe-ws .stCustomComponentV2 {{ border-radius: 8px;
+      overflow: hidden; background: #1E1917; }}
+  .mpe-head {{ font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
+      color: #8E6A60; margin: 0 0 -.35rem; }}
+  [class*="st-key-mpe-grp"] {{ background: #F7EEE9; border-radius: 8px; padding: 2px; }}
+  [class*="st-key-mpe-grp"] button {{ border: 0; background: transparent; min-height: 2rem; padding: .25rem .55rem; }}
+  [class*="st-key-mpe-grp"] button:hover:not(:disabled) {{ background: #fff; color: {PRIMARY};
+      box-shadow: 0 1px 2px rgba(60,20,10,.15); }}
+  .mpe-pill {{ margin-left: auto; padding: 2px 9px; border-radius: 999px; font-size: .72rem; font-weight: 700;
+      letter-spacing: .04em; background: #F2E6E0; color: #8E6A60; }}
+  .mpe-pill.on {{ background: color-mix(in srgb, {PRIMARY} 14%, white); color: {PRIMARY}; }}
+  .mpe-keys {{ font-size: .74rem; color: #9C817A; margin-top: -.4rem; }}
+  .mpe-meta {{ display: flex; flex-wrap: wrap; gap: .35rem .9rem; font-size: .8rem; color: #6E5650;
+      font-variant-numeric: tabular-nums; }}
+  .mpe-meta b {{ color: #2B1A17; font-weight: 650; }}
+  .mpe-file {{ font-weight: 650; color: {DEEP}; font-size: .9rem; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; }}
+  .mpe-note {{ font-size: .78rem; color: #9C817A; }}
   [data-testid="stMain"] [data-testid="stImage"] img {{ box-shadow: 0 0 0 1px #E3C3B4; }}
   .thumbcap {{ font-size: .75rem; line-height: 1.3; margin-top: -.6rem; }}
   .thumbcap div {{ white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
@@ -107,8 +143,88 @@ def styles():
   .mpe-seen-row {{ display: flex; align-items: center; gap: .5rem; font-size: .8rem; color: #8A5A00; }}
   .mpe-info {{ font-size: .88rem; line-height: 1.5; }}
   .mpe-info b {{ color: {DEEP}; }}
+
+  /* ---- theme switch, top right */
+  [data-testid="stLayoutWrapper"]:has(> .st-key-mpe-theme-slot), .st-key-mpe-theme-slot {{ height: 0; margin: 0;
+      overflow: visible; }}
+  .st-key-mpe-theme-slot {{ position: fixed; top: .55rem; right: 1.1rem; z-index: 1000100; width: 34px; height: 34px; }}
+  /* ---- dark theme: black and graphite greys with amber accents */
+  html[data-mpe-theme="dark"] .st-key-up_files [data-testid="stFileUploaderDropzone"] {{ background: #181818;
+      border-color: #4A4032; }}
+  html[data-mpe-theme="dark"] .st-key-up_files [data-testid="stFileUploaderDropzone"]:hover {{ background: #1E1B16;
+      border-color: {AMBER}; }}
+  html[data-mpe-theme="dark"] .st-key-up_files [data-testid="stFileUploaderDropzone"]::before,
+  html[data-mpe-theme="dark"] [data-testid="stMain"] h1, html[data-mpe-theme="dark"] [data-testid="stMain"] h2,
+  html[data-mpe-theme="dark"] [data-testid="stMain"] h3, html[data-mpe-theme="dark"] .mpe-info b,
+  html[data-mpe-theme="dark"] .mpe-file, html[data-mpe-theme="dark"] [data-testid="stSidebar"] .mpe-sec {{ color: {AMBER}; }}
+  html[data-mpe-theme="dark"] [data-testid="stSidebar"] .mpe-sec::before,
+  html[data-mpe-theme="dark"] .st-key-apply-bar button[kind="primary"] {{ background: {AMBER_GRADIENT}; color: #1A1408; }}
+  html[data-mpe-theme="dark"] [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {{ background: #1C1C1C; }}
+  html[data-mpe-theme="dark"] [data-testid="stSidebar"] .mpe-sub {{ color: #CFC8C0; }}
+  html[data-mpe-theme="dark"] .st-key-apply-bar {{ background: linear-gradient(to top, #181818 80%, rgba(24,24,24,0)); }}
+  html[data-mpe-theme="dark"] .st-key-apply-bar button[kind="primary"]:disabled {{ background: #2A2A2A; color: #6E6A66; }}
+  html[data-mpe-theme="dark"] [data-testid="stMetricValue"] {{ color: {AMBER}; }}
+  html[data-mpe-theme="dark"] .mpe-hint {{ border-color: #6E6A66; color: #A8A29C; }}
+  html[data-mpe-theme="dark"] .mpe-head, html[data-mpe-theme="dark"] .mpe-keys,
+  html[data-mpe-theme="dark"] .mpe-note, html[data-mpe-theme="dark"] .thumbcap .l {{ color: #8F8984; }}
+  html[data-mpe-theme="dark"] .mpe-meta {{ color: #A8A29C; }}
+  html[data-mpe-theme="dark"] .mpe-meta b {{ color: #ECE8E3; }}
+  html[data-mpe-theme="dark"] .mpe-preview, html[data-mpe-theme="dark"] .st-key-mpe-ws .stCustomComponentV2 {{ background: #0B0B0B; }}
+  html[data-mpe-theme="dark"] [class*="st-key-mpe-grp"] {{ background: #242424; }}
+  html[data-mpe-theme="dark"] [class*="st-key-mpe-grp"] button:hover:not(:disabled) {{ background: #333; color: {AMBER};
+      box-shadow: none; }}
+  html[data-mpe-theme="dark"] .mpe-pill {{ background: #262626; color: #A8A29C; }}
+  html[data-mpe-theme="dark"] .mpe-pill.on {{ background: #3A2D14; color: {AMBER}; }}
+  html[data-mpe-theme="dark"] .thumbcap .manual {{ color: {AMBER}; }}
+  html[data-mpe-theme="dark"] [data-testid="stMain"] [data-testid="stImage"] img {{ box-shadow: 0 0 0 1px #333; }}
 </style>
 """, unsafe_allow_html=True)
+
+
+# --------------------------------------------------------------------------- light / dark theme
+CONFIG_TOML = os.path.join(os.path.dirname(__file__), "..", "..", ".streamlit", "config.toml")
+
+
+@st.cache_resource(show_spinner=False)
+def theme_infos() -> dict:
+    """Light and dark theme definitions from .streamlit/config.toml, in the shape Streamlit's
+    theme message expects (camelCase keys, base 0 = light / 1 = dark, nested sidebar)."""
+    import tomllib
+    try:
+        with open(CONFIG_TOML, "rb") as fh:
+            theme = tomllib.load(fh).get("theme", {})
+    except OSError:
+        return {"light": {"base": 0}, "dark": {"base": 1}}
+    shared = {k: v for k, v in theme.items() if not isinstance(v, dict) and k != "font"}
+    out = {}
+    for i, mode in enumerate(("light", "dark")):
+        part = dict(theme.get(mode, {}))
+        side = part.pop("sidebar", {})
+        out[mode] = {**shared, **part, "base": i, **({"sidebar": side} if side else {})}
+    return out
+
+
+def theme_mode() -> str:
+    if "theme_mode" not in st.session_state:
+        st.session_state["theme_mode"] = read_json(PREFS_FILE, {}).get("theme", "light")
+    return st.session_state["theme_mode"]
+
+
+def _theme_changed():
+    val = st.session_state.get("mpe-theme")
+    mode = (val.get("mode") if hasattr(val, "get") else getattr(val, "mode", None)) if val is not None else None
+    if mode in ("light", "dark"):
+        st.session_state["theme_mode"] = mode
+        prefs = read_json(PREFS_FILE, {})
+        prefs["theme"] = mode
+        write_json(PREFS_FILE, prefs)
+
+
+def theme_switch():
+    """The light / dark button, pinned to the top right corner of the page."""
+    infos = theme_infos()
+    with st.container(key="mpe-theme-slot"):
+        theme_toggle(theme_mode(), infos["light"], infos["dark"], _theme_changed)
 
 
 def section(title: str):
@@ -279,25 +395,52 @@ def crop_editor(key: str, item_id: str, mkey, src, size, auto, ratio, pad, fill,
         save_adjustments()
 
     crop_frame(fkey, url, (dw, dh), disp, ratio[0] / ratio[1], rect, guide,
-               st.session_state.get(seq_key) or 0, on_change)
-    args = lambda act: dict(on_click=_nudge, args=(key, act, auto, size, ratio, pad), width="stretch")
-    r1 = st.columns(4, gap="small")
-    r1[0].button("Headroom +", key=f"more-{key}", **args("more"))
-    r1[1].button("Headroom -", key=f"less-{key}", **args("less"))
-    r1[2].button("Zoom in", key=f"in-{key}", **args("in"))
-    r1[3].button("Zoom out", key=f"out-{key}", **args("out"))
-    r2 = st.columns(4, gap="small")
-    r2[0].button("Move left", key=f"left-{key}", **args("left"))
-    r2[1].button("Move right", key=f"right-{key}", **args("right"))
-    r2[2].button("Reset", key=f"reset-{key}", disabled=key not in store, **args("reset"))
-    r2[3].caption(f"Crop: **{'manual' if key in store else 'auto'}**")
-    return dh
+               st.session_state.get(seq_key) or 0, on_change, scale=k)
+    args = lambda act: dict(on_click=_nudge, args=(key, act, auto, size, ratio, pad))
+    manual = key in store
+    with st.container(horizontal=True, vertical_alignment="center", gap="small", key=f"mpe-tools-{fkey}"):
+        with st.container(horizontal=True, gap=None, width="content", key=f"mpe-grp1-{fkey}"):
+            st.button("", icon=":material/arrow_upward:", key=f"more-{key}", help="Move up (more headroom)",
+                      **args("more"))
+            st.button("", icon=":material/arrow_downward:", key=f"less-{key}", help="Move down (less headroom)",
+                      **args("less"))
+            st.button("", icon=":material/arrow_back:", key=f"left-{key}", help="Move left", **args("left"))
+            st.button("", icon=":material/arrow_forward:", key=f"right-{key}", help="Move right",
+                      **args("right"))
+        with st.container(horizontal=True, gap=None, width="content", key=f"mpe-grp2-{fkey}"):
+            st.button("", icon=":material/zoom_out:", key=f"out-{key}", help="Zoom out (show more)",
+                      **args("out"))
+            st.button("", icon=":material/zoom_in:", key=f"in-{key}", help="Zoom in (show less)", **args("in"))
+        st.button("Reset", icon=":material/restart_alt:", key=f"reset-{key}", disabled=not manual,
+                  help="Back to the automatic crop", type="tertiary", **args("reset"))
+        st.markdown(f'<span class="mpe-pill{" on" if manual else ""}">{"Manual" if manual else "Auto"}</span>',
+                    unsafe_allow_html=True)
+    st.markdown('<div class="mpe-keys">Drag to move · handles resize · pinch or ⌘ scroll to zoom · '
+                'arrows nudge · Option drags without snapping</div>', unsafe_allow_html=True)
+    return dw, dh
 
 
-def preview_html(data: bytes, mime: str, height: int) -> str:
+def preview_html(data: bytes, mime: str, height: int, aspect: float | None = None) -> str:
+    """Result picture on the dark pasteboard. With aspect (the editor canvas's width / height) the
+    box scales with its column exactly like the crop editor next to it."""
     b64 = base64.b64encode(data).decode()
-    return (f'<div class="mpe-preview" style="height:{height}px">'
-            f'<img src="data:{mime};base64,{b64}" alt="Result preview"></div>')
+    size = (f"width:100%;aspect-ratio:{aspect:.4f};max-height:{height}px;max-width:{height * aspect:.0f}px;margin:0 auto"
+            if aspect else f"height:{height}px")
+    return (f'<div class="mpe-preview" style="{size}">'
+            f'<img src="data:{mime};base64,{b64}" alt="Result preview"><span class="mpe-busy">Updating</span></div>')
+
+
+def editor_fill(s: Settings):
+    """Colour for the area beyond the photo in the editor (None = checkerboard: AI will generate it)."""
+    if s.white_bg:
+        return s.bg_color
+    if s.ai_extend and s.ext_fill:
+        return s.ext_fill
+    return None
+
+
+def panel_head(title: str):
+    st.markdown(f'<div class="mpe-head">{html.escape(title)}</div>', unsafe_allow_html=True)
 
 
 @st.cache_data(max_entries=20, ttl=3600, show_spinner=False)
@@ -309,8 +452,13 @@ def before_image(item_id: str, mkey, _src, s: Settings, box) -> bytes:
     k = img.width / full[0]
     target = core.scaled_size((box[2] - box[0], box[3] - box[1]), s.crop.max_size)
     out = core.render_crop(img, tuple(v * k for v in box), s, target, False, effects=False, fill="checker")
+    if out.mode in ("RGBA", "LA", "P"):                  # transparent PNGs: show them on white, JPEG has no alpha
+        out = out.convert("RGBA")
+        base = Image.new("RGB", out.size, (255, 255, 255))
+        base.paste(out, mask=out.getchannel("A"))
+        out = base
     buf = io.BytesIO()
-    out.save(buf, "JPEG", quality=90)
+    out.convert("RGB").save(buf, "JPEG", quality=90)
     return buf.getvalue()
 
 

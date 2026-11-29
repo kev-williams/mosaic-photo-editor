@@ -92,11 +92,14 @@ def start_server(port: int, extra_env: dict) -> subprocess.Popen:
     ensure()
     if LOG_FILE.exists() and LOG_FILE.stat().st_size > LOG_MAX:
         LOG_FILE.replace(LOG_FILE.with_suffix(".old.log"))
-    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1", **extra_env}
+    env = {**os.environ, "PYTHONDONTWRITEBYTECODE": "1", "PYTHONUNBUFFERED": "1",
+           "MOSAIC_PARENT_PID": str(os.getpid()), **extra_env}       # the server quits when this process ends
     out = open(LOG_FILE, "a")
     cmd = [sys.executable, "-m", "streamlit", "run", str(ROOT / "app.py"),
            "--server.port", str(port), "--server.address", "127.0.0.1", "--server.headless", "true",
-           "--browser.gatherUsageStats", "false"]
+           "--browser.gatherUsageStats", "false",
+           # lets the page's light / dark switch use Streamlit's theme message (own origin only)
+           "--client.allowedOrigins", f"http://127.0.0.1:{port}"]
     log(f"starting {APP_NAME} {__version__} on port {port}")
     return subprocess.Popen(cmd, cwd=str(ROOT), env=env, stdout=out, stderr=subprocess.STDOUT,
                             start_new_session=True)
@@ -259,6 +262,9 @@ def run_window(port: int) -> int:
                                    background_color="#FFF5EF", text_select=True, zoomable=True)
     bridge.window = window
     bridge.on_quit = window.destroy
+    # Cmd+Q ends the process without running the finally below, so also stop the server when the
+    # window closes (the server's parent watchdog in app.py is the last line of defence).
+    window.events.closed += lambda: stop_server(proc_box.get("proc"))
 
     def status(text: str):
         try:
@@ -275,6 +281,7 @@ def run_window(port: int) -> int:
             window.load_html(LOADING_HTML.replace("Starting...", f"Could not start. See the log: {LOG_FILE}")
                              .replace('<div class="bar" id="bar"></div>', ""))
             return
+        window.events.loaded.wait(15)                 # don't race the loading screen's own first load
         status("Opening...")
         log(f"server ready in {time.time() - t0:.1f} s")
         try:

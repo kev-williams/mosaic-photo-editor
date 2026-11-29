@@ -13,10 +13,18 @@ toolbarMode = "minimal"      # no Deploy menu
 [runner]
 magicEnabled = false
 
-# Warm palette from the Mosaic mesh artwork: Persian / candy-apple red, sienna and apricot
-# orange, peach.
+# Shared look for both themes.
 [theme]
-base = "light"
+font = "sans serif"
+baseRadius = "0.6rem"
+buttonRadius = "0.6rem"
+showWidgetBorder = true
+metricValueFontSize = "1.7rem"
+metricValueFontWeight = 650
+
+# Light: warm palette from the Mosaic mesh artwork (Persian / candy-apple red, sienna and apricot
+# orange, peach).
+[theme.light]
 primaryColor = "#C8343E"
 backgroundColor = "#FFFFFF"
 secondaryBackgroundColor = "#FFF1E9"
@@ -28,14 +36,27 @@ orangeColor = "#C8582A"
 blueColor = "#B5462A"             # info boxes in warm sienna instead of blue
 blueBackgroundColor = "#FFF1E9"
 blueTextColor = "#8E3A1E"
-font = "sans serif"
-baseRadius = "0.6rem"
-buttonRadius = "0.6rem"
-showWidgetBorder = true
-metricValueFontSize = "1.7rem"
-metricValueFontWeight = 650
 
-[theme.sidebar]
+[theme.light.sidebar]
 backgroundColor = "#FFF5EF"
 secondaryBackgroundColor = "#FFFFFF"
 borderColor = "#F2D4C4"
+
+# Dark: black and graphite greys with amber accents (toggle at the top right of the page).
+[theme.dark]
+primaryColor = "#F2A93B"
+backgroundColor = "#121212"
+secondaryBackgroundColor = "#1F1F1F"
+textColor = "#ECE8E3"
+linkColor = "#F5B85A"
+borderColor = "#333333"
+redColor = "#FF6B5E"
+orangeColor = "#F2A93B"
+blueColor = "#F2A93B"
+blueBackgroundColor = "#2A2316"
+blueTextColor = "#F5C77E"
+
+[theme.dark.sidebar]
+backgroundColor = "#181818"
+secondaryBackgroundColor = "#202020"
+borderColor = "#2C2C2C"

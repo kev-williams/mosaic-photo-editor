@@ -295,6 +295,8 @@ def settings_panel(page: str = ""):
     with st.container(border=True):
         section("Cropping")
         names = [p.name for p in CROP_PRESETS] + ["Custom"]
+        # Upload (quick jobs) starts with the whole photo; Batch starts with the first shape
+        st.session_state.setdefault("o_shape", NO_CROP.name if page in ("", "upload") else names[0])
         pick = st.selectbox("Shape", names, key="o_shape")
         no_crop = pick == NO_CROP.name
         if no_crop:

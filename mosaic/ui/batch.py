@@ -16,7 +16,7 @@ import streamlit as st
 from .. import core, history, native, timing
 from ..core import EYE_Y, Output, Settings, Source
 from ..paths import IN_DOCKER, INPUT_DIR, OUTPUT_DIR, RECENT_FILE, RECENT_OUT_FILE, read_json, write_json
-from .common import (adj_key, progress_note, adjustments, crop_editor, current_settings, extend_fn_for, fill_pads,
+from .common import (adj_key, editor_fill, panel_head, progress_note, adjustments, crop_editor, current_settings, extend_fn_for, fill_pads,
                      fingerprint, friendly_label, hist_row, human, mask_fn_for, metrics, preview_html, release,
                      resolve_duplicates, session_id, thumb_grid, work_image)
 
@@ -234,23 +234,24 @@ def batch_editor(src: Source, s: Settings):
                   args=("fd-adjust", None))
         left, right = st.columns(2, gap="large")
         with left:
+            panel_head("Crop")
             guide = EYE_Y if (s.crop.slug == "profile" and s.anchor == "face") else None
-            height = crop_editor(key, src.id, mtime, src.id, src.dims, auto, s.crop.ratio, pad,
-                                 s.bg_color if s.white_bg else None, guide)
+            ew, height = crop_editor(key, src.id, mtime, src.id, src.dims, auto, s.crop.ratio, pad,
+                                 editor_fill(s), guide)
         with right:
+            panel_head("Result")
             img = work_image(src.id, mtime, src.id)[0]
             k = img.width / src.dims[0]
             box = core.fit_ratio(store.get(key) or auto, s.crop.ratio, src.dims, pad)
-            with st.spinner("Rendering..."):
-                try:
-                    result = core.render_crop(img, tuple(v * k for v in box), s, (560, height), False,
-                                              mask_fn_for(s), f"{src.id}|{mtime}", extend_fn_for(s))
-                except Exception as e:
-                    st.error(str(e))
-                    return
+            try:              # no spinner: it would push the layout around; the preview shows "Updating"
+                result = core.render_crop(img, tuple(v * k for v in box), s, (ew, height), False,
+                                          mask_fn_for(s), f"{src.id}|{mtime}", extend_fn_for(s))
+            except Exception as e:
+                st.error(str(e))
+                return
             buf = io.BytesIO()
             result.convert("RGB").save(buf, "JPEG", quality=90)
-            st.markdown(preview_html(buf.getvalue(), "image/jpeg", height), unsafe_allow_html=True)
+            st.markdown(preview_html(buf.getvalue(), "image/jpeg", height, ew / height), unsafe_allow_html=True)
             st.caption("Result (preview quality). Adjustments are saved and used when you convert. Adjusted "
                        "photos are always converted again, even if the file already exists.")
 
