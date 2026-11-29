@@ -55,7 +55,20 @@ def _pick_changed():
 
 
 def _set_color(v: str):
-    st.session_state.update(bg_hex=v, bg_pick=v, bg_hex_bad=False, eyedrop_open=False)
+    if st.session_state.get("eyedrop_target") == "ext":
+        st.session_state.update(ext_hex=v, ext_pick=v, eyedrop_open=False)
+    else:
+        st.session_state.update(bg_hex=v, bg_pick=v, bg_hex_bad=False, eyedrop_open=False)
+
+
+def _ext_hex_typed():
+    v = _norm_hex(st.session_state.get("ext_hex", ""))
+    st.session_state.update(ext_hex=v or st.session_state.get("ext_pick", "#FFFFFF"),
+                            **({"ext_pick": v} if v else {}))
+
+
+def _ext_pick_changed():
+    st.session_state["ext_hex"] = st.session_state["ext_pick"].upper()
 
 
 def _wb_changed():
@@ -124,7 +137,7 @@ def _ai_missing():
 
 
 def background_controls(portrait: bool):
-    """Returns (replace_bg, extend_top, bg_color, ai_extend, ext_top, ext_side, ext_bottom)."""
+    """Returns (replace_bg, extend_top, bg_color, extend, ext_top, ext_side, ext_bottom, ext_fill)."""
     white_bg, extend_top, bg_color = False, False, "#FFFFFF"
     if portrait:
         st.toggle("Replace background (AI)", key="wb_toggle", on_change=_wb_changed, disabled=not ai_ok())
@@ -137,7 +150,7 @@ def background_controls(portrait: bool):
                           label_visibility="collapsed", placeholder="#FFFFFF")
             b1, b2 = st.columns(2)
             b1.button("Eyedropper", disabled=not EYEDROPPER, width="stretch",
-                      on_click=st.session_state.update, kwargs=dict(eyedrop_open=True, eyedrop_val=None))
+                      on_click=st.session_state.update, kwargs=dict(eyedrop_open=True, eyedrop_val=None, eyedrop_target="bg"))
             b2.button("White", on_click=_set_color, args=("#FFFFFF",), width="stretch")
             if st.session_state.get("bg_hex_bad"):
                 st.caption(":orange[Not a valid hex code. Use 6 characters, e.g. #F2F2F2.]")
@@ -148,25 +161,48 @@ def background_controls(portrait: bool):
 
     if portrait:
         st.divider()
-    on = st.toggle("AI extender", key="ext_toggle", disabled=not ai_ok())
-    if not ai_ok():
+    on = st.toggle("Extend canvas", key="ext_toggle",
+                   help="Zoom out or offset crops beyond the photo's edges.")
+    if not on:
+        return white_bg, extend_top, bg_color, False, 0.10, 0.0, 0.0, ""
+    modes = ["Plain colour", "AI generated"]
+    mode = st.segmented_control("Fill new areas with", modes, key="ext_mode",
+                                default="AI generated" if ai_ok() else "Plain colour")
+    ext_fill = ""
+    if mode != "AI generated":
+        st.session_state.setdefault("ext_pick", "#FFFFFF")
+        st.session_state.setdefault("ext_hex", "#FFFFFF")
+        c1, c2 = st.columns([1, 3], vertical_alignment="bottom")
+        c1.color_picker("Fill colour", key="ext_pick", on_change=_ext_pick_changed, label_visibility="collapsed")
+        c2.text_input("Fill colour (hex)", key="ext_hex", on_change=_ext_hex_typed, max_chars=7,
+                      label_visibility="collapsed", placeholder="#FFFFFF")
+        b1, b2 = st.columns(2)
+        b1.button("Eyedropper", disabled=not EYEDROPPER, width="stretch", key="ext-eyedrop",
+                  help="Pick the backdrop colour from the photo.",
+                  on_click=st.session_state.update,
+                  kwargs=dict(eyedrop_open=True, eyedrop_val=None, eyedrop_target="ext"))
+        b2.button("White", width="stretch", key="ext-white",
+                  on_click=st.session_state.update, kwargs=dict(ext_pick="#FFFFFF", ext_hex="#FFFFFF"))
+        ext_fill = st.session_state["ext_pick"].upper()
+    elif not ai_ok():
         _ai_missing()
-    if not (on and ai_ok()):
-        return white_bg, extend_top, bg_color, False, 0.10, 0.0, 0.0
+        return white_bg, extend_top, bg_color, False, 0.10, 0.0, 0.0, ""
     kind = "portrait" if portrait else "other"
     top = st.slider("Max extra above (% of photo height)", 0, 50, 10, step=5, key=f"ext_top_{kind}") / 100
     side = st.slider("Max extra each side (% of photo width)", 0, 15 if portrait else 50, 0,
                      key=f"ext_side_{kind}") / 100
     bottom = st.slider("Max extra below (% of photo height)", 0, 10 if portrait else 50, 0,
                        step=1 if portrait else 5, key=f"ext_bottom_{kind}") / 100
-    if portrait:
+    if ext_fill:
+        st.caption("New areas are filled with the plain colour: best for studio or graphic backdrops.")
+    elif portrait:
         st.caption("Above and beside, matching backdrop is generated. Below, the clothing is lengthened "
                    "without inventing anything: plain rows between buttons, seams and folds are repeated.")
     else:
         st.caption("Generated areas match the photo's backdrop. Leave 'below' at 0 for photos of people.")
     if white_bg:
         st.caption("Background is being replaced, so extensions use the background colour.")
-    return white_bg, extend_top, bg_color, True, top, side, bottom
+    return white_bg, extend_top, bg_color, True, top, side, bottom, ext_fill
 
 
 # --------------------------------------------------------------------------- panel
@@ -323,10 +359,10 @@ def settings_panel(page: str = ""):
         portrait = crop.slug == "profile" and pick != "Custom"
         if no_crop:
             st.caption("Not used when Shape is None (no cropping).")
-            white_bg, extend_top, bg_color, ai_extend, ext_top, ext_side, ext_bottom = (
-                False, False, "#FFFFFF", False, 0.10, 0.0, 0.0)
+            white_bg, extend_top, bg_color, ai_extend, ext_top, ext_side, ext_bottom, ext_fill = (
+                False, False, "#FFFFFF", False, 0.10, 0.0, 0.0, "")
         else:
-            white_bg, extend_top, bg_color, ai_extend, ext_top, ext_side, ext_bottom = background_controls(portrait)
+            white_bg, extend_top, bg_color, ai_extend, ext_top, ext_side, ext_bottom, ext_fill = background_controls(portrait)
 
     if not lossy:              # PNG, GIF, lossless WebP: no quality to lower, so no cap
         crop_cap = 0
@@ -334,7 +370,7 @@ def settings_panel(page: str = ""):
                      lossless=lossless, sharpen=sharpen, keep_meta=keep_meta, clean_names=clean,
                      add_variant=add_variant, add_dims=add_dims, prefix=prefix, fmt="webp",
                      white_bg=white_bg, extend_top=extend_top, bg_color=bg_color, ai_extend=ai_extend,
-                     ext_top=ext_top, ext_side=ext_side, ext_bottom=ext_bottom)
+                     ext_top=ext_top, ext_side=ext_side, ext_bottom=ext_bottom, ext_fill=ext_fill)
     if "applied" not in st.session_state:
         st.session_state["applied"] = draft
     pending = draft != st.session_state["applied"]

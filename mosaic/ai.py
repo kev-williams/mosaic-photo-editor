@@ -286,22 +286,45 @@ def _lama_fill(img: Image.Image, top: int, left: int, right: int, bottom: int) -
     out = out[: small.shape[0], : small.shape[1]]
     if k < 1:
         out = cv2.resize(out, (CW, CH), interpolation=cv2.INTER_CUBIC)
-    if top > 0:
-        out = _smooth_top(out, src, top, left, W)
+    out = _smooth_edges(out, src, known, (top, left, right, bottom))
     blend = cv2.GaussianBlur(1 - known, (0, 0), 2.0)
     blend = np.maximum(blend, 1 - known)[..., None]
     result = canvas.astype(np.float32) * (1 - blend) + out * blend
     return Image.fromarray(np.clip(result, 0, 255).astype(np.uint8), "RGB")
 
 
+def _smooth_edges(out, src, known, pads):
+    """Run _smooth_top on every extended side by rotating that side to the top."""
+    sides = (("top", 0), ("left", -1), ("right", 1), ("bottom", 2))
+    for (_, rot), amount in zip(sides, pads):
+        if amount <= 0:
+            continue
+        o = np.rot90(out, rot)
+        kn = np.rot90(known, rot)
+        rows = np.where(kn.any(1))[0]
+        cols = np.where(kn.any(0))[0]
+        t, l = int(rows[0]), int(cols[0])
+        s_ = np.rot90(src, rot)
+        o = _smooth_top(np.ascontiguousarray(o), np.ascontiguousarray(s_), t, l, s_.shape[1])
+        out = np.ascontiguousarray(np.rot90(o, -rot))
+    return out
+
+
 def _smooth_top(out, src, top, left, W, near=24, fade=60):
-    """Studio backdrops are smooth: far above the photo, fade the generated pixels into a clean
-    continuation of the backdrop colour. Removes the streaks LaMa can leave in large empty areas."""
+    """Studio backdrops are smooth: away from the photo, fade the generated pixels into a clean
+    continuation of the backdrop colour. Removes the streaks and grey gradients LaMa can leave in
+    large empty areas. When the photo's edge is an almost flat colour (plain white backdrop, a
+    graphic), the extension is that colour almost right up to the photo."""
     import cv2
     CW = out.shape[1]
-    rows = src[: max(4, min(24, src.shape[0] // 20))].astype(np.float32)        # top strip of the photo
+    rows = src[: max(4, min(24, src.shape[0] // 20))].astype(np.float32)        # edge strip of the photo
     med = np.median(rows.reshape(-1, 3), 0)
-    is_bg = np.abs(rows - med).max(axis=2) < 28                                 # ignore hair touching the edge
+    dev = np.abs(rows - med).max(axis=2)
+    is_bg = dev < 28                                                            # ignore hair touching the edge
+    if (dev < 10).mean() > 0.97:                                                # flat backdrop
+        near, fade = 2, 6
+    elif is_bg.mean() < 0.3:                                                    # busy edge: leave LaMa's result
+        return out
     weight = is_bg.sum(0).astype(np.float32)
     colsum = (rows * is_bg[..., None]).sum(0)
     k = max(9, W // 6)

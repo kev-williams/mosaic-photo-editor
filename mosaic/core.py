@@ -111,6 +111,7 @@ class Settings:
     ext_top: float = 0.10                       # AI extender: max extra headroom, share of photo height
     ext_side: float = 0.0                       # AI extender: max extra width per side, share of width
     ext_bottom: float = 0.0                     # AI extender: max extra below, share of photo height
+    ext_fill: str = ""                          # extender: "" = AI-generated, "#RRGGBB" = plain colour
 
     @property
     def spec(self) -> str:
@@ -642,7 +643,8 @@ def render_crop(img: Image.Image, box, s, out_size, sharpen=False, mask_fn=None,
     k = min(1.0, out_size[0] / cw, out_size[1] / ch)
     out_w, out_h = max(1, round(cw * k)), max(1, round(ch * k))
     recolor = bool(effects and s.white_bg and mask_fn)
-    generate = bool(effects and s.ai_extend and extend_fn and not recolor)
+    plain = bool(effects and s.ai_extend and s.ext_fill and not recolor)
+    generate = bool(effects and s.ai_extend and extend_fn and not recolor and not plain)
     lengthen = bool(effects and b > H and s.crop.slug == "profile" and (recolor or generate))
     mb = min(b, H) if lengthen else b                      # bottom of the part made by pasting/generating
     inside = (max(l, 0), max(t, 0), min(r, W), min(mb, H))
@@ -672,7 +674,7 @@ def render_crop(img: Image.Image, box, s, out_size, sharpen=False, mask_fn=None,
         if fill == "checker":
             canvas = checkerboard((out_w, main_h))
         else:
-            c = color if recolor else (hex_to_rgb(fill) if isinstance(fill, str) else
+            c = color if recolor else hex_to_rgb(s.ext_fill) if plain else (hex_to_rgb(fill) if isinstance(fill, str) else
                                        tuple(int(v) for v in np.median(np.asarray(real).reshape(-1, 3), 0)))
             canvas = Image.new("RGB", (out_w, main_h), c)
         canvas.paste(real, (off_x, off_y))
@@ -738,7 +740,7 @@ def make_crop(src, filename, s: Settings, base: str, manual_box=None, bytes_in=0
         else:
             small, exif, icc = loaded
         k0 = small.width / full[0]
-        can_fill = (s.white_bg and mask_fn) or (s.ai_extend and extend_fn)
+        can_fill = (s.white_bg and mask_fn) or (s.ai_extend and (extend_fn or s.ext_fill))
         pad = pads(full, s) if can_fill else (0, 0)
         if manual_box:
             box, how = fit_ratio(manual_box, s.crop.ratio, full, pad), "manual"

@@ -137,7 +137,7 @@ def mask_fn_for(s: Settings):
 
 
 def extend_fn_for(s: Settings):
-    return ai.extended if (s.ai_extend and not s.white_bg) else None
+    return ai.extended if (s.ai_extend and not s.white_bg and not s.ext_fill) else None
 
 
 def fill_pads(size, s: Settings):
@@ -151,7 +151,7 @@ def has_effect(s: Settings) -> bool:
 
 def progress_note(s: Settings, text: str) -> str:
     """Progress text, saying so when the AI models are still loading (first use after starting)."""
-    if has_effect(s) and ai.warm_state() in ("idle", "loading"):
+    if (s.white_bg or (s.ai_extend and not s.ext_fill)) and ai.warm_state() in ("idle", "loading"):
         return text + "  ·  loading the AI models, the first photo takes a little longer"
     return text
 
