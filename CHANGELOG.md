@@ -4,6 +4,31 @@ All notable changes to Mosaic Photo-Editor. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [1.2.0] - 2026-12-05
+
+### Added
+- **Dark mode** toggle (top right): black, graphite and amber theme. It switches straight away and is
+  remembered between launches.
+- Extend canvas: **Plain colour** fill with colour picker, hex code, eyedropper and White button. Works
+  without the AI models; best for studio or graphic backdrops.
+
+### Changed
+- Crop editor redesigned: fits its column, corner and edge handles, snap guides, live size readout,
+  pinch / Cmd+scroll / +/- zoom and an icon toolbar. The result panel matches the editor's size and no
+  longer fades while it refreshes.
+- Upload starts with Shape **None (whole photo)**.
+- AI extender: generated backdrop is smoothed on every extended side; flat backdrops (e.g. white studio
+  walls) get a clean solid fill instead of grey gradients at the edges.
+
+### Fixed
+- **Apply changes** now applies a hex code typed into a colour field straight away, without pressing
+  Enter first (before, it needed a second click).
+- Quitting the app window (Cmd+Q) no longer leaves the server running with the AI models loaded.
+- The app sometimes didn't work when first opened: it now waits for the loading screen.
+- Upload: loaded file names no longer sit under the **Browse...** button.
+- Manual crop offsets beyond the photo were lost in the output with plain-colour fill.
+- Crash previewing transparent PNGs when Shape is None.
+
 ## [1.1.0] - 2026-10-31
 
 ### Added

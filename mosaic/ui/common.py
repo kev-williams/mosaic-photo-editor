@@ -97,7 +97,8 @@ def styles():
   .st-key-apply-bar {{ padding: .7rem .1rem .6rem;
       background: linear-gradient(to top, #FFF5EF 80%, rgba(255,245,239,0)); }}
   .st-key-apply-bar button[kind="primary"] {{ background: {GRADIENT}; border: 0; }}
-  .st-key-apply-bar button[kind="primary"]:disabled {{ background: #F2CFC0; color: #fff; }}
+  .st-key-apply-bar button[kind="primary"]:disabled,
+  .st-key-apply-bar button[kind="secondary"] {{ background: #F2CFC0; color: #fff; border: 0; }}
   /* previews: 1px outline so white backgrounds still show the frame edge (display only) */
   .mpe-preview {{ position: relative; display: flex; align-items: center; justify-content: center;
       border-radius: 8px; background: #1E1917; overflow: hidden; padding: 14px; box-sizing: border-box; }}
@@ -162,7 +163,8 @@ def styles():
   html[data-mpe-theme="dark"] [data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"] {{ background: #1C1C1C; }}
   html[data-mpe-theme="dark"] [data-testid="stSidebar"] .mpe-sub {{ color: #CFC8C0; }}
   html[data-mpe-theme="dark"] .st-key-apply-bar {{ background: linear-gradient(to top, #181818 80%, rgba(24,24,24,0)); }}
-  html[data-mpe-theme="dark"] .st-key-apply-bar button[kind="primary"]:disabled {{ background: #2A2A2A; color: #6E6A66; }}
+  html[data-mpe-theme="dark"] .st-key-apply-bar button[kind="primary"]:disabled,
+  html[data-mpe-theme="dark"] .st-key-apply-bar button[kind="secondary"] {{ background: #2A2A2A; color: #6E6A66; }}
   html[data-mpe-theme="dark"] [data-testid="stMetricValue"] {{ color: {AMBER}; }}
   html[data-mpe-theme="dark"] .mpe-hint {{ border-color: #6E6A66; color: #A8A29C; }}
   html[data-mpe-theme="dark"] .mpe-head, html[data-mpe-theme="dark"] .mpe-keys,

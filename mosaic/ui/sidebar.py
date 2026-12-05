@@ -206,10 +206,10 @@ def background_controls(portrait: bool):
 
 
 # --------------------------------------------------------------------------- panel
-def _apply(draft: Settings):
-    st.session_state["applied"] = draft
-    st.session_state["_applied_now"] = True
-    st.session_state.pop("zip_ready", None)
+def _apply():
+    # Only flag it here: the settings are read later in the same run, after every widget callback
+    # (e.g. a hex code typed and not yet confirmed with Enter) has been applied.
+    st.session_state["_apply_now"] = True
 
 
 def _clear_caches():
@@ -375,6 +375,10 @@ def settings_panel(page: str = ""):
                      ext_top=ext_top, ext_side=ext_side, ext_bottom=ext_bottom, ext_fill=ext_fill)
     if "applied" not in st.session_state:
         st.session_state["applied"] = draft
+    applied_now = st.session_state.pop("_apply_now", False)
+    if applied_now:
+        st.session_state["applied"] = draft
+        st.session_state.pop("zip_ready", None)
     pending = draft != st.session_state["applied"]
 
     if page == "batch":                                # Convert sits at the bottom of the Output box
@@ -388,9 +392,11 @@ def settings_panel(page: str = ""):
         st.rerun(scope="app")
 
     with st.container(key="apply-bar"):
-        st.button("Apply changes" if pending else "Settings applied", type="primary", width="stretch",
-                  disabled=not pending, key="apply-btn", on_click=_apply, args=(draft,))
-        if st.session_state.pop("_applied_now", False):
+        # Never disabled: a hex code still being typed only counts once the field loses focus, which
+        # happens as this button is clicked. A disabled button would swallow that click.
+        st.button("Apply changes" if pending else "Settings applied", type="primary" if pending else "secondary",
+                  width="stretch", key="apply-btn", on_click=_apply)
+        if applied_now:
             st.rerun(scope="app")                      # reprocess the photos with the new settings
         if pending:
             st.caption("You have changes that aren't applied yet.")
