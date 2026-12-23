@@ -100,9 +100,10 @@ def styles():
   .st-key-apply-bar button[kind="primary"]:disabled,
   .st-key-apply-bar button[kind="secondary"] {{ background: #F2CFC0; color: #fff; border: 0; }}
   /* previews: 1px outline so white backgrounds still show the frame edge (display only) */
-  .mpe-preview {{ position: relative; display: flex; align-items: center; justify-content: center;
-      border-radius: 8px; background: #1E1917; overflow: hidden; padding: 14px; box-sizing: border-box; }}
-  .mpe-preview img {{ max-width: 100%; max-height: 100%; box-shadow: 0 1px 3px rgba(0,0,0,.5), 0 8px 24px rgba(0,0,0,.35); }}
+  .mpe-pbox {{ container-type: inline-size; width: 100%; }}
+  .mpe-preview {{ margin: 0 auto; position: relative; border-radius: 6px; overflow: hidden; box-sizing: border-box;
+      background: #E9E2DE; box-shadow: 0 0 0 1px rgba(60,30,20,.16); }}
+  .mpe-preview img {{ display: block; width: 100%; height: 100%; }}
   .mpe-busy {{ position: absolute; top: 10px; right: 10px; padding: 3px 9px 3px 22px; border-radius: 999px;
       background: rgba(20,14,12,.82); color: #fff; font-size: .72rem; font-weight: 600; opacity: 0;
       transition: opacity .15s ease .25s; pointer-events: none; }}
@@ -113,8 +114,7 @@ def styles():
   .st-key-mpe-ws [data-stale="true"], .st-key-fd-editor [data-stale="true"] {{ opacity: 1 !important;
       transition: none !important; }}
   .st-key-mpe-ws [data-stale="true"] .mpe-busy, .st-key-fd-editor [data-stale="true"] .mpe-busy {{ opacity: 1; }}
-  .st-key-mpe-ws [data-testid="stCustomComponentV2"], .st-key-mpe-ws .stCustomComponentV2 {{ border-radius: 8px;
-      overflow: hidden; background: #1E1917; }}
+
   .mpe-head {{ font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
       color: #8E6A60; margin: 0 0 -.35rem; }}
   [class*="st-key-mpe-grp"] {{ background: #F7EEE9; border-radius: 8px; padding: 2px; }}
@@ -171,7 +171,7 @@ def styles():
   html[data-mpe-theme="dark"] .mpe-note, html[data-mpe-theme="dark"] .thumbcap .l {{ color: #8F8984; }}
   html[data-mpe-theme="dark"] .mpe-meta {{ color: #A8A29C; }}
   html[data-mpe-theme="dark"] .mpe-meta b {{ color: #ECE8E3; }}
-  html[data-mpe-theme="dark"] .mpe-preview, html[data-mpe-theme="dark"] .st-key-mpe-ws .stCustomComponentV2 {{ background: #0B0B0B; }}
+  html[data-mpe-theme="dark"] .mpe-preview {{ background: #0B0B0B; box-shadow: 0 0 0 1px rgba(255,255,255,.12); }}
   html[data-mpe-theme="dark"] [class*="st-key-mpe-grp"] {{ background: #242424; }}
   html[data-mpe-theme="dark"] [class*="st-key-mpe-grp"] button:hover:not(:disabled) {{ background: #333; color: {AMBER};
       box-shadow: none; }}
@@ -423,13 +423,20 @@ def crop_editor(key: str, item_id: str, mkey, src, size, auto, ratio, pad, fill,
 
 
 def preview_html(data: bytes, mime: str, height: int, aspect: float | None = None) -> str:
-    """Result picture on the dark pasteboard. With aspect (the editor canvas's width / height) the
-    box scales with its column exactly like the crop editor next to it."""
+    """Result picture in a box of its own shape, so nothing is cut off and the frame is the same thin
+    line on every side. `height` and `aspect` are the crop editor's canvas height and width / height:
+    the box is never taller than the editor next to it (which scales down with its column)."""
     b64 = base64.b64encode(data).decode()
-    size = (f"width:100%;aspect-ratio:{aspect:.4f};max-height:{height}px;max-width:{height * aspect:.0f}px;margin:0 auto"
-            if aspect else f"height:{height}px")
-    return (f'<div class="mpe-preview" style="{size}">'
-            f'<img src="data:{mime};base64,{b64}" alt="Result preview"><span class="mpe-busy">Updating</span></div>')
+    try:
+        w, h = Image.open(io.BytesIO(data)).size
+        a = w / h
+    except Exception:
+        a = aspect or 1.0
+    limits = [f"{height * a:.1f}px", "100cqw"]
+    if aspect:
+        limits.append(f"calc(100cqw * {a / aspect:.5f})")      # the editor's displayed height x a
+    return (f'<div class="mpe-pbox"><div class="mpe-preview" style="aspect-ratio:{a:.5f};width:min({", ".join(limits)})">'
+            f'<img src="data:{mime};base64,{b64}" alt="Result preview"><span class="mpe-busy">Updating</span></div></div>')
 
 
 def editor_fill(s: Settings):

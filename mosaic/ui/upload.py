@@ -69,6 +69,8 @@ def collect():
     Returns {id: (Source, src, mkey)} where src is bytes (upload) or a path."""
     items = {}
     for f in st.session_state.get("up_files") or []:
+        if not hasattr(f, "getvalue"):          # upload no longer on the server (e.g. after a restart)
+            continue
         fid = getattr(f, "file_id", None) or f"{f.name}-{f.size}"
         data = f.getvalue()
         items[fid] = (Source(fid, f.name, f.size, _probe(data)), data, "upload")

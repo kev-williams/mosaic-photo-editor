@@ -14,9 +14,10 @@ import re
 import time
 import unicodedata
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageOps
+from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
 
 from . import timing
 
@@ -43,6 +44,8 @@ YUNET_MODEL = Path(__file__).parent / "models" / "face_detection_yunet_2023mar.o
 FACE_DETECTION_AVAILABLE = _CASCADE is not None or YUNET_MODEL.exists()
 INPUT_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".gif", ".heic", ".heif", ".avif", ".webp"}
 MIN_QUALITY = 40  # size cap will never push quality below this
+LOW_QUALITY = 70  # below this, results say colours and detail may suffer
+HQ_444 = 90      # JPEG quality from which colour is kept at full resolution (no chroma subsampling)
 
 # Output formats: key -> (Pillow format, extension, MIME type, lossy quality setting?)
 FORMATS = {
@@ -385,6 +388,46 @@ def fingerprint(src: bytes | str | Path) -> str:
 DETECT_SIZE = 1280   # px: face detection runs at this size, so framing never needs more
 
 
+SRGB_ICC = ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")).tobytes()
+_CMS_SPACE = {"RGB": "RGB", "CMYK": "CMYK", "GRAY": "L"}
+
+
+@lru_cache(maxsize=8)
+def _srgb_transform(icc: bytes, mode: str):
+    """Colour transform from an embedded profile to sRGB, or None when the photo already is sRGB
+    (or the profile doesn't fit the pixels)."""
+    prof = ImageCms.ImageCmsProfile(io.BytesIO(icc))
+    if "srgb" in (ImageCms.getProfileDescription(prof) or "").lower():
+        return None
+    if _CMS_SPACE.get(prof.profile.xcolor_space.strip()) != mode:
+        raise ValueError("profile does not match the colour mode")
+    return ImageCms.buildTransform(prof, ImageCms.ImageCmsProfile(ImageCms.createProfile("sRGB")), mode, "RGB",
+                                   ImageCms.Intent.RELATIVE_COLORIMETRIC, ImageCms.Flags.BLACKPOINTCOMPENSATION)
+
+
+def to_srgb(img: Image.Image, icc: bytes | None):
+    """Convert colours from the photo's embedded profile (Adobe RGB, Display P3, CMYK...) to sRGB, the
+    colour space of the web. Outputs then look the same everywhere, including on sites and apps that
+    strip or ignore colour profiles (a wide-gamut photo read as sRGB looks dull and washed out).
+    Returns (image, profile to embed)."""
+    if not icc:
+        return img, None
+    if img.mode == "P":
+        img = img.convert("RGBA" if "transparency" in img.info else "RGB")
+    alpha = img.getchannel("A") if img.mode in ("RGBA", "LA", "PA") else None
+    base = {"RGBA": "RGB", "LA": "L", "PA": "RGB"}.get(img.mode, img.mode)
+    try:
+        xf = _srgb_transform(icc, base)
+    except Exception:
+        return img, None                  # unreadable or mismatched profile: treat the pixels as sRGB
+    if xf is None:
+        return img, icc
+    out = ImageCms.applyTransform(img.convert(base) if img.mode != base else img, xf)
+    if alpha is not None:
+        out.putalpha(alpha)
+    return out, SRGB_ICC
+
+
 def load(src: bytes | str | Path, draft: int | None = None):
     """Decode, rotate by EXIF and normalise the colour mode. With `draft`, JPEGs are decoded
     directly at a reduced scale (1/2, 1/4, 1/8) no smaller than `draft` px: much faster and
@@ -402,6 +445,7 @@ def load(src: bytes | str | Path, draft: int | None = None):
     has_alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
     if img.mode.startswith("I"):               # 16/32-bit greyscale TIFF
         img = img.convert("I").point(lambda v: v * (1 / 256)).convert("L")
+    img, icc = to_srgb(img, icc)
     img = img.convert("RGBA" if has_alpha else "RGB")
     return img, exif, icc
 
@@ -473,7 +517,8 @@ def encode(img, s: Settings, cap_kb: int, exif=None, icc=None):
         if s.fmt == "webp":
             kw = dict(quality=q, method=4, lossless=s.lossless)
         elif s.fmt == "jpeg":
-            kw = dict(quality=q, optimize=True, progressive=True)
+            # full colour resolution (4:4:4) at high quality: keeps strong reds and fine coloured text crisp
+            kw = dict(quality=q, optimize=True, progressive=True, subsampling=0 if q >= HQ_444 else 2)
         elif s.fmt == "png":
             kw = dict(compress_level=6)
         else:
@@ -772,6 +817,9 @@ def make_crop(src, filename, s: Settings, base: str, manual_box=None, bytes_in=0
             note.append("smaller than target, kept source resolution")
         if over:
             note.append(over_cap_note(s, s.crop_cap_kb))
+        elif q and q < min(LOW_QUALITY, s.quality):
+            note.append(f"size cap lowered quality to {q}: colours and detail may suffer. Raise the cap, or set "
+                        "it to 0 for no cap")
         ai = "cut-out" if (s.white_bg and mask_fn) else "extend" if (s.ai_extend and extend_fn) else "off"
         timing.log("convert" if loaded is None else "edit", time.perf_counter() - t0, filename,
                    full[0] * full[1] / 1e6, f"ai={ai}; {s.fmt} {s.crop.slug} {out.size[0]}x{out.size[1]}")

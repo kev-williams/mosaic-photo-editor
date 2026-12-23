@@ -120,3 +120,32 @@ def test_duplicates():
     conflicts = core.find_duplicates([a, b, c], core.Settings())
     assert b.duplicate_of == "Jane.jpg"
     assert len(conflicts) == 1
+
+
+WIDE_GAMUT = "/System/Library/ColorSync/Profiles/AdobeRGB1998.icc"     # macOS; skipped elsewhere
+
+
+@pytest.mark.skipif(not os.path.exists(WIDE_GAMUT), reason="needs the macOS Adobe RGB profile")
+def test_wide_gamut_photo_is_converted_to_srgb():
+    """Colours are converted from the photo's profile to sRGB, and sRGB is embedded: the output
+    looks right even where the profile is stripped or ignored."""
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (93, 8, 28)).save(buf, "PNG", icc_profile=open(WIDE_GAMUT, "rb").read())
+    s = core.Settings(crop=replace(core.NO_CROP, max_size=(2400, 2400)), fmt="jpeg", quality=94, crop_cap_kb=0)
+    out = Image.open(io.BytesIO(core.make_crop(buf.getvalue(), "x.png", s, "x").data))
+    assert out.info.get("icc_profile") == core.SRGB_ICC
+    r, g, b = out.getpixel((10, 10))
+    assert r > 100 and g < 6               # Adobe RGB (93, 8, 28) is a deeper red in sRGB
+
+
+def test_untagged_photo_keeps_its_colours():
+    buf = io.BytesIO()
+    Image.new("RGB", (64, 64), (93, 8, 28)).save(buf, "PNG")
+    img, _, icc = core.load(buf.getvalue())
+    assert icc is None and img.getpixel((5, 5)) == (93, 8, 28)
+
+
+def test_high_quality_jpeg_keeps_full_colour_resolution(photo):
+    s = core.Settings(fmt="jpeg", quality=core.HQ_444, crop_cap_kb=0)
+    out = Image.open(io.BytesIO(core.make_crop(photo, "p.jpg", s, "p").data))
+    assert out.layer[0][1:3] == out.layer[1][1:3]          # luma and chroma sampled alike: 4:4:4

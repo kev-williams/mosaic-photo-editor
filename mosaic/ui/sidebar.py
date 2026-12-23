@@ -6,6 +6,7 @@ Sections, top to bottom: Output, Cropping, Head and face, Image background.
 """
 from __future__ import annotations
 
+import math
 import re
 
 import streamlit as st
@@ -303,13 +304,22 @@ def settings_panel(page: str = ""):
             longest = st.number_input("Longest side (px)", 16, 10000, NO_CROP.max_size[0], step=100, key="o_longest")
             crop = CropPreset(NO_CROP.name, NO_CROP.slug, None, (int(longest), int(longest)), NO_CROP.cap_kb)
         elif pick == "Custom":
+            exact = st.radio("Size by", ["Aspect ratio", "Exact size (px)"], horizontal=True, key="o_cmode",
+                             help="Aspect ratio: choose a shape, photos are reduced to fit a maximum width. "
+                                  "Exact size: choose the output width and height in pixels.") != "Aspect ratio"
             c1, c2 = st.columns(2)
-            rw = c1.number_input("Ratio width", 1, 100, 4, key="o_rw")
-            rh = c2.number_input("Ratio height", 1, 100, 5, key="o_rh")
-            mw = c1.number_input("Max width (px)", 16, 10000, 1200, step=50, key="o_mw")
-            mh = c2.number_input("Max height (px)", 16, 10000, 1500, step=50, key="o_mh")
+            if exact:
+                ew = int(c1.number_input("Width (px)", 16, 10000, 1200, step=10, key="o_ew"))
+                eh = int(c2.number_input("Height (px)", 16, 10000, 1500, step=10, key="o_eh"))
+                g = math.gcd(ew, eh)
+                ratio, max_size = (ew // g, eh // g), (ew, eh)
+            else:
+                rw = int(c1.number_input("Ratio width", 1, 100, 4, key="o_rw"))
+                rh = int(c2.number_input("Ratio height", 1, 100, 5, key="o_rh"))
+                mw = int(st.number_input("Max width (px)", 16, 10000, 1200, step=50, key="o_mw"))
+                ratio, max_size = (rw, rh), (mw, max(1, round(mw * rh / rw)))
             slug = core.slugify(st.text_input("Label", "custom", key="o_label")) or "custom"
-            crop = CropPreset("Custom", slug, (int(rw), int(rh)), (int(mw), int(mh)), 200)
+            crop = CropPreset("Custom", slug, ratio, max_size, 200)
         else:
             crop = CROP_PRESETS[names.index(pick)]
         st.session_state["o_shape_slug"] = crop.slug
@@ -319,8 +329,12 @@ def settings_panel(page: str = ""):
                        "reduced; smaller photos keep their resolution.")
             anchor = "center"
         else:
-            st.caption(f"Crops to {r[0]}:{r[1]}. Images larger than {m[0]}x{m[1]} are reduced to it; smaller "
-                       "images keep their resolution.")
+            if pick == "Custom" and exact:
+                st.caption(f"Output is exactly {m[0]} × {m[1]} px (shape {r[0]}:{r[1]}). Photos smaller than "
+                           "that keep their resolution: they are not enlarged.")
+            else:
+                st.caption(f"Crops to {r[0]}:{r[1]}. Images larger than {m[0]} × {m[1]} px are reduced to it; "
+                           "smaller images keep their resolution.")
             anchors = {"Face detection": "face", "Top-weighted": "top", "Centre": "center"}
             if not core.FACE_DETECTION_AVAILABLE:
                 anchors.pop("Face detection")

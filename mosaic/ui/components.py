@@ -37,9 +37,10 @@ CROP_HTML = """
 # magenta snap guides.
 CROP_CSS = """
 .mpe-crop { position: relative; overflow: hidden; margin: 0 auto; user-select: none; -webkit-user-select: none;
-  touch-action: none; outline: none; background: #1E1917; }
+  touch-action: none; outline: none; background: #1E1917; border-radius: 6px;
+  box-shadow: 0 0 0 1px rgba(128,110,100,.28); }
 .mpe-stage { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
-.mpe-crop.kb:focus { box-shadow: inset 0 0 0 2px var(--st-primary-color); }
+.mpe-crop.kb:focus { box-shadow: inset 0 0 0 2px var(--st-primary-color), 0 0 0 1px rgba(128,110,100,.28); }
 .mpe-img { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .mpe-photo { position: absolute; pointer-events: none; outline: 1px dashed rgba(255,255,255,.55); outline-offset: -1px; }
 .mpe-frame { position: absolute; cursor: move; box-sizing: border-box; border: 1px solid rgba(255,255,255,.95);
