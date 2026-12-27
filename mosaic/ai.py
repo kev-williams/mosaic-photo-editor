@@ -286,59 +286,92 @@ def _lama_fill(img: Image.Image, top: int, left: int, right: int, bottom: int) -
     out = out[: small.shape[0], : small.shape[1]]
     if k < 1:
         out = cv2.resize(out, (CW, CH), interpolation=cv2.INTER_CUBIC)
-    out = _smooth_edges(out, src, known, (top, left, right, bottom))
+    out = _smooth_edges(out, src, (top, left, right, bottom))
     blend = cv2.GaussianBlur(1 - known, (0, 0), 2.0)
     blend = np.maximum(blend, 1 - known)[..., None]
     result = canvas.astype(np.float32) * (1 - blend) + out * blend
-    return Image.fromarray(np.clip(result, 0, 255).astype(np.uint8), "RGB")
+    result += np.random.default_rng(0).random(result.shape[:2], np.float32)[..., None] * (blend > 0)
+    return Image.fromarray(np.clip(result, 0, 255).astype(np.uint8), "RGB")      # dithered: no colour steps
 
 
-def _smooth_edges(out, src, known, pads):
-    """Run _smooth_top on every extended side by rotating that side to the top."""
-    sides = (("top", 0), ("left", -1), ("right", 1), ("bottom", 2))
-    for (_, rot), amount in zip(sides, pads):
-        if amount <= 0:
-            continue
-        o = np.rot90(out, rot)
-        kn = np.rot90(known, rot)
-        rows = np.where(kn.any(1))[0]
-        cols = np.where(kn.any(0))[0]
-        t, l = int(rows[0]), int(cols[0])
-        s_ = np.rot90(src, rot)
-        o = _smooth_top(np.ascontiguousarray(o), np.ascontiguousarray(s_), t, l, s_.shape[1])
-        out = np.ascontiguousarray(np.rot90(o, -rot))
+def _smooth_edges(out, src, pads):
+    """Run _smooth_top on every extended side by rotating that side to the top. The sides come first; the
+    top and bottom then continue the photo together with its new sides, so the corners match both."""
+    top, left, right, bottom = pads
+    H, W = src.shape[:2]
+    out = out.astype(np.float32)
+    out[top:top + H, left:left + W] = src
+    beside = out[top:top + H]                                                   # views: written through to out
+    for view, rot, amount in ((beside, -1, left), (beside, 1, right), (out, 0, top), (out, 2, bottom)):
+        if amount > 0:
+            turned = np.rot90(view, rot)
+            turned[:amount] = _smooth_top(np.ascontiguousarray(turned), amount)
     return out
 
 
-def _smooth_top(out, src, top, left, W, near=24, fade=60):
-    """Studio backdrops are smooth: away from the photo, fade the generated pixels into a clean
-    continuation of the backdrop colour. Removes the streaks and grey gradients LaMa can leave in
-    large empty areas. When the photo's edge is an almost flat colour (plain white backdrop, a
-    graphic), the extension is that colour almost right up to the photo."""
+def _backdrop(rows):
+    """The backdrop colour along an edge strip, as a straight slope: studio light often falls off to one
+    side. Fitted to the pixels near the commonest colour, then to all pixels near that slope."""
+    W = rows.shape[1]
+    x = np.linspace(-1, 1, W, dtype=np.float32)
+    line = np.median(rows, 0)                                                   # one colour per column
+    fit = np.repeat(np.median(rows.reshape(-1, 3), 0)[None], W, 0)
+    for _ in range(6):
+        ok = np.abs(line - fit).max(axis=1) < 28
+        if ok.sum() < max(8, W // 10):
+            break
+        slope = np.polyfit(x[ok], line[ok], 1)
+        fit = np.clip(slope[0] * x[:, None] + slope[1], line[ok].min(0), line[ok].max(0))
+    return fit.astype(np.float32)
+
+
+def _along(rows, is_bg, sigma, fallback):
+    """Backdrop colour per column, averaged along the edge; `fallback` where no backdrop is near."""
     import cv2
-    CW = out.shape[1]
-    rows = src[: max(4, min(24, src.shape[0] // 20))].astype(np.float32)        # edge strip of the photo
-    med = np.median(rows.reshape(-1, 3), 0)
-    dev = np.abs(rows - med).max(axis=2)
-    is_bg = dev < 28                                                            # ignore hair touching the edge
-    if (dev < 10).mean() > 0.97:                                                # flat backdrop
+    blur = dict(ksize=(0, 0), sigmaX=sigma, sigmaY=1, borderType=cv2.BORDER_REPLICATE)
+    num = cv2.GaussianBlur(((rows - fallback) * is_bg[..., None]).sum(0)[None], **blur)[0]
+    den = cv2.GaussianBlur(is_bg.sum(0).astype(np.float32)[None], **blur)[0][:, None]
+    return fallback + num / np.maximum(den, 1e-3) * (den > 1e-3)
+
+
+def _smooth_top(out, top, near=24, fade=60):
+    """The first `top` rows of `out`, which lie above the photo, improved.
+    Studio backdrops are smooth: away from the photo, fade the generated pixels into a clean
+    continuation of the backdrop colour. Removes the streaks and grey gradients LaMa can leave in
+    large empty areas. Close to the photo its texture stays, but broad glows and shadows, which show
+    as a band along the edge, are corrected to the backdrop colour. When the photo's edge is an almost
+    flat colour (plain white backdrop, a graphic), the extension is that colour almost right up to
+    the photo."""
+    import cv2
+    W = out.shape[1]
+    new = out[:top]
+    rows = out[top:top + max(4, min(24, (out.shape[0] - top) // 20))]           # edge strip of the photo
+    flat = np.abs(rows - np.median(rows.reshape(-1, 3), 0)).max(axis=2) < 10
+    base = _backdrop(rows)
+    is_bg = np.abs(rows - base).max(axis=2) < 28                                # ignore hair touching the edge
+    if flat.mean() > 0.97:                                                      # flat backdrop
         near, fade = 2, 6
     elif is_bg.mean() < 0.3:                                                    # busy edge: leave LaMa's result
-        return out
-    weight = is_bg.sum(0).astype(np.float32)
-    colsum = (rows * is_bg[..., None]).sum(0)
+        return new
     k = max(9, W // 6)
-    num = cv2.GaussianBlur(colsum[None], (0, 0), sigmaX=k / 3)[0]
-    den = cv2.GaussianBlur(weight[None], (0, 0), sigmaX=k / 3)[0][:, None]
-    color = np.where(den > 1e-3, num / np.maximum(den, 1e-3), med)
-    color = np.concatenate([np.repeat(color[:1], left, 0), color,
-                            np.repeat(color[-1:], CW - left - W, 0)])
-    color = cv2.GaussianBlur(color[None].astype(np.float32), (0, 0), sigmaX=max(3, CW / 40))[0]
+    wide = _along(rows, is_bg, k / 3, base)
+    edge = cv2.GaussianBlur(rows[:4].mean(0)[None], (0, 0), sigmaX=5, sigmaY=1,
+                            borderType=cv2.BORDER_REPLICATE)[0]                 # what is really there, clothing too
     d = (top - np.arange(top, dtype=np.float32))[:, None, None]
+    target = wide + (edge - wide) * np.exp(-((d / 35) ** 2))                    # starts there, ends in backdrop
+
+    broad = target - cv2.GaussianBlur(new, (0, 0), sigmaX=max(3, W / 60), sigmaY=3, borderType=cv2.BORDER_REPLICATE)
+    new = new + broad * np.clip(2 - np.abs(broad).max(axis=2, keepdims=True) / 14, 0, 1)   # glows, not objects
+    # Where the photo ends in plain backdrop, anything else the AI drew (streaks, smudges) is wrong: keep
+    # only as much texture as the backdrop has. Where hair or clothing meets the edge, keep what it drew.
+    grain = rows - cv2.GaussianBlur(rows, (0, 0), 3)
+    limit = 1 + 4.5 * float(np.median(np.abs(grain[is_bg])))                    # about three deviations
+    plain = cv2.GaussianBlur((is_bg.mean(0) > 0.9).astype(np.float32)[None], (0, 0),
+                             sigmaX=max(3, W / 60), borderType=cv2.BORDER_REPLICATE)[0]
+    clean = target + np.clip(new - target, -limit, limit)
+    new = new + (clean - new) * np.clip(plain * 2 - 1, 0, 1)[:, None]
     w = np.clip((d - near) / fade, 0, 1)
-    out = out.copy()
-    out[:top] = out[:top] * (1 - w) + color[None] * w
-    return out
+    return new * (1 - w) + target * w
 
 
 def extended(img: Image.Image, pad, key: str):

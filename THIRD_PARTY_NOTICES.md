@@ -2,7 +2,8 @@
 
 Mosaic Photo-Editor is MIT licensed (see [LICENSE](LICENSE)). It uses the following work by others,
 each under its own licence. Packages are installed from PyPI by `scripts/install.sh`; they are not
-copied into this repository.
+copied into this repository. The interface (`web/`) is built from npm packages; every build has their full
+licence texts in `third-party-licences.txt`.
 
 ## Included in this repository
 
@@ -21,12 +22,12 @@ copied into this repository.
 
 | Package | Licence |
 |---|---|
-| Streamlit | Apache-2.0 |
+| FastAPI, Uvicorn, Starlette, Pydantic | MIT, BSD-3-Clause, BSD-3-Clause, MIT |
+| python-multipart | Apache-2.0 |
 | Pillow | MIT-CMU (HPND) |
 | pillow-heif | BSD-3-Clause (bundles libheif, LGPL-3.0) |
 | NumPy | BSD-3-Clause |
 | OpenCV (opencv-python-headless) | Apache-2.0 (package MIT) |
-| streamlit-image-coordinates | MIT |
 | Send2Trash | BSD-3-Clause |
 | pywebview | BSD-3-Clause |
 | PyTorch, torchvision | BSD-3-Clause |
@@ -35,5 +36,17 @@ copied into this repository.
 | Kornia | Apache-2.0 |
 | einops | MIT |
 | Requests | Apache-2.0 |
+
+## In the built interface
+
+| Package | Licence |
+|---|---|
+| React, Next.js | MIT |
+| Radix UI, shadcn/ui components, cn | MIT |
+| TanStack Query, openapi-fetch | MIT |
+| Motion | MIT |
+| Tailwind CSS | MIT |
+| Lucide icons | ISC |
+| class-variance-authority, SWC helpers | Apache-2.0 |
 
 If you notice a missing or incorrect notice, please open an issue.
