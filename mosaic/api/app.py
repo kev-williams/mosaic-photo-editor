@@ -25,7 +25,9 @@ from .web import Web, build_folder
 
 log = logging.getLogger("mosaic.api")
 NO_STORE = {"Cache-Control": "private, no-store", "X-Content-Type-Options": "nosniff"}
-api = APIRouter(prefix="/api", responses={422: {"model": m.Problem}, "default": {"model": m.Problem}})
+# 422 has a text of its own: Python's differs between versions, and the generated types must not
+api = APIRouter(prefix="/api", responses={422: {"model": m.Problem, "description": "Invalid request"},
+                                          "default": {"model": m.Problem}})
 
 
 def state(request: Request) -> State:
