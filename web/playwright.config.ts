@@ -3,7 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 // Each worker gets a server of its own, so tests can run side by side.
-const WORKERS = 4;
+// GitHub's computers are several times slower than a Mac: fewer at once there, and more time for each.
+const CI = !!process.env.CI;
+const WORKERS = CI ? 2 : 4;
 const engines = { webkit: devices["Desktop Safari"], chromium: devices["Desktop Chrome"] };
 export const port = (worker: number) => 8611 + worker;
 export const TOKEN = "e2e-token-0123456789abcdef0123456789abcdef";
@@ -14,7 +16,9 @@ export default defineConfig({
   outputDir: join(tmpdir(), "mosaic-e2e-results"), // screenshots of failures stay out of the project
   fullyParallel: true,
   workers: WORKERS,
-  timeout: 30_000,
+  timeout: CI ? 120_000 : 30_000,
+  expect: { timeout: CI ? 15_000 : 5_000 },
+  reporter: CI ? "list" : "line", // "list" shows how long each test took
   use: { viewport: { width: 1440, height: 900 }, trace: "off" },
   projects: Object.entries(engines).map(([name, device]) => ({
     name,

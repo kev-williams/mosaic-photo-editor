@@ -60,6 +60,7 @@ test("a batch run: previews, convert with progress, results, report, and a secon
 });
 
 test("cancel stops the batch, keeps finished files, and Convert does the rest", async ({ page, baseURL }) => {
+  test.slow(); // converts 93 photos
   many(90);
   await open(page, baseURL!);
   await convert(page).click();
@@ -74,7 +75,7 @@ test("cancel stops the batch, keeps finished files, and Convert does the rest", 
   expect(made).toBeLessThan(93);
   await expect(page.getByText(`${93 - made} not started`)).toBeVisible();
   await convert(page).click();
-  await expect(page.getByRole("heading", { name: `${93 - made} files created` })).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("heading", { name: `${93 - made} files created` })).toBeVisible({ timeout: 90_000 });
   expect(files()).toHaveLength(93);
 });
 
