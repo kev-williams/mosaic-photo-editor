@@ -19,7 +19,7 @@ from pathlib import Path
 
 from PIL import Image, ImageCms, ImageDraw, ImageFilter, ImageOps
 
-from . import timing
+from . import quality, timing
 
 Image.MAX_IMAGE_PIXELS = 200_000_000  # allow very large TIFFs / panoramas
 
@@ -45,7 +45,7 @@ FACE_DETECTION_AVAILABLE = _CASCADE is not None or YUNET_MODEL.exists()
 INPUT_EXTS = {".jpg", ".jpeg", ".png", ".tif", ".tiff", ".bmp", ".gif", ".heic", ".heif", ".avif", ".webp"}
 MIN_QUALITY = 40  # size cap will never push quality below this
 LOW_QUALITY = 70  # below this, results say colours and detail may suffer
-HQ_444 = 90      # JPEG quality from which colour is kept at full resolution (no chroma subsampling)
+HQ_444 = 90      # JPEG quality from which colour is always kept at full resolution (no chroma subsampling)
 
 # Output formats: key -> (Pillow format, extension, MIME type, lossy quality setting?)
 FORMATS = {
@@ -418,14 +418,31 @@ def to_srgb(img: Image.Image, icc: bytes | None):
     base = {"RGBA": "RGB", "LA": "L", "PA": "RGB"}.get(img.mode, img.mode)
     try:
         xf = _srgb_transform(icc, base)
-    except Exception:
-        return img, None                  # unreadable or mismatched profile: treat the pixels as sRGB
+    except Exception:                     # unreadable or mismatched profile: treat the pixels as sRGB, and say so
+        img.info[quality.COLOUR_NOTE] = quality.GUESSED
+        return img, None
     if xf is None:
         return img, icc
     out = ImageCms.applyTransform(img.convert(base) if img.mode != base else img, xf)
     if alpha is not None:
         out.putalpha(alpha)
     return out, SRGB_ICC
+
+
+CMYK_PROFILE = Path("/System/Library/ColorSync/Profiles/Generic CMYK Profile.icc")     # part of macOS
+
+
+def find_profile(img: Image.Image, tags: Image.Exif) -> tuple[bytes | None, str]:
+    """(profile to read the photo's colours with, note for the user). Without an embedded profile, EXIF may
+    say Adobe RGB; CMYK is read with the profile macOS uses for it."""
+    if icc := img.info.get("icc_profile"):
+        return icc, ""
+    if img.mode == "CMYK":
+        return (CMYK_PROFILE.read_bytes() if CMYK_PROFILE.exists() else None), quality.CMYK
+    space = quality.exif_space(tags) if img.mode in ("RGB", "RGBA") else ""
+    if space == "adobe":
+        return quality.adobe_rgb(), ""
+    return None, quality.UNSTATED if space else ""
 
 
 def load(src: bytes | str | Path, draft: int | None = None):
@@ -440,13 +457,19 @@ def load(src: bytes | str | Path, draft: int | None = None):
         k = draft / max(w, h)
         if k < 1:
             img.draft("RGB", (max(1, int(img.size[0] * k)), max(1, int(img.size[1] * k))))
+    tags = img.getexif()
     img = ImageOps.exif_transpose(img)
-    exif, icc = img.info.get("exif"), img.info.get("icc_profile")
+    exif = img.info.get("exif")
+    icc, colour_note = find_profile(img, tags)
     has_alpha = img.mode in ("RGBA", "LA", "PA") or (img.mode == "P" and "transparency" in img.info)
     if img.mode.startswith("I"):               # 16/32-bit greyscale TIFF
         img = img.convert("I").point(lambda v: v * (1 / 256)).convert("L")
+    ref = quality.reference(img, icc)
     img, icc = to_srgb(img, icc)
+    colour_note = img.info.get(quality.COLOUR_NOTE) or colour_note
     img = img.convert("RGBA" if has_alpha else "RGB")
+    img.info[quality.COLOUR_NOTE] = colour_note
+    img.info[quality.REFERENCE] = None if colour_note else ref     # nothing sure to compare with
     return img, exif, icc
 
 
@@ -478,6 +501,15 @@ def detect_face(img: Image.Image):
     return tuple(float(v / k) for v in (x, y, w, h, y + 0.41 * h))  # eyes ~41% down a Haar box
 
 
+def auto_frame(small: Image.Image, full, s: Settings, pad):
+    """Automatic crop worked out on a reduced decode. Returns (box in full-size pixels, label).
+    Previews and outputs must decode alike (draft=DETECT_SIZE) so they frame a face the same way."""
+    k = small.width / full[0]
+    face = detect_face(small) if (s.anchor == "face" and s.crop.ratio) else None
+    face = tuple(v / k for v in face) if face else None
+    return auto_box(full, s.crop.ratio, s.anchor, face, s.head_frac, pad), crop_label(full, s, face, pad)
+
+
 def resize_to(img, max_size, sharpen):
     target = scaled_size(img.size, max_size)
     if target == img.size:
@@ -493,11 +525,12 @@ def to_gif(img: Image.Image) -> Image.Image:
     """256-colour palette for GIF, keeping simple transparency."""
     if img.mode == "RGBA":
         alpha = img.getchannel("A")
-        pal = img.convert("RGB").quantize(255, dither=Image.Dither.FLOYDSTEINBERG)
+        pal = img.convert("RGB").quantize(255, kmeans=3, dither=Image.Dither.FLOYDSTEINBERG)
         pal.paste(255, mask=alpha.point(lambda a: 255 if a < 128 else 0))
         pal.info["transparency"] = 255
         return pal
-    return img.convert("RGB").quantize(256, dither=Image.Dither.FLOYDSTEINBERG)
+    # kmeans picks palette colours closer to the photo's: about half the colour error
+    return img.convert("RGB").quantize(256, kmeans=3, dither=Image.Dither.FLOYDSTEINBERG)
 
 
 def encode(img, s: Settings, cap_kb: int, exif=None, icc=None):
@@ -512,13 +545,14 @@ def encode(img, s: Settings, cap_kb: int, exif=None, icc=None):
     elif s.fmt == "gif":
         img = to_gif(img)
 
-    def enc(q):
+    def enc(q, full_colour=False):
         buf = io.BytesIO()
         if s.fmt == "webp":
             kw = dict(quality=q, method=4, lossless=s.lossless)
         elif s.fmt == "jpeg":
-            # full colour resolution (4:4:4) at high quality: keeps strong reds and fine coloured text crisp
-            kw = dict(quality=q, optimize=True, progressive=True, subsampling=0 if q >= HQ_444 else 2)
+            # full colour resolution (4:4:4) keeps strong reds and fine coloured text crisp
+            kw = dict(quality=q, optimize=True, progressive=True,
+                      subsampling=0 if full_colour or q >= HQ_444 else 2)
         elif s.fmt == "png":
             kw = dict(compress_level=6)
         else:
@@ -531,9 +565,12 @@ def encode(img, s: Settings, cap_kb: int, exif=None, icc=None):
         return buf.getvalue()
 
     q0 = s.quality if s.lossy else None
-    data = enc(s.quality)
+    data = enc(s.quality, full_colour=True)
     cap = cap_kb * 1024
     over = bool(cap_kb) and len(data) > cap
+    if over and s.fmt == "jpeg" and s.quality < HQ_444:     # too big: halve the colour resolution before quality
+        data = enc(s.quality)
+        over = len(data) > cap
     if not s.lossy or not over:
         return data, q0, over
     lo, hi, best = MIN_QUALITY, s.quality - 1, None
@@ -547,6 +584,37 @@ def encode(img, s: Settings, cap_kb: int, exif=None, icc=None):
     if best:
         return best[0], best[1], False
     return enc(MIN_QUALITY), MIN_QUALITY, True
+
+
+def check_quality(img: Image.Image, box, full, out: Image.Image, data: bytes, s: Settings, effects: bool) -> str:
+    """Compare a finished file with the original photo. Returns what got worse, in plain words, or ""."""
+    saved = Image.open(io.BytesIO(data))
+    lossless = s.fmt == "png" or (s.fmt == "webp" and s.lossless)
+    found = [] if lossless else quality.encoding_loss(out, saved)
+    ref = img.info.get(quality.REFERENCE)
+    # a replaced background or added canvas is a change the user asked for, so only plain crops are compared directly
+    if ref and not found and not effects and not is_extended(box, full):
+        shares = [min(1.0, max(0.0, v / full[i % 2])) for i, v in enumerate(box)]
+        if quality.differs_from_original(ref, shares, saved):
+            found.append("strong colours beyond the web's colour range (sRGB) look less vivid"
+                         if ref[1] and _srgb_transform(ref[1], ref[0].mode) else "some colours shift")
+    return " and ".join(found)
+
+
+def loss_note(loss: str, s: Settings, capped: int | None) -> str:
+    """What was lost and what to do about it. `capped`: quality the size cap forced, if it did."""
+    if capped:
+        return (f"size cap lowered quality to {capped}: {loss or 'colours and detail may suffer'}. Raise the cap, "
+                "or set it to 0 for no cap")
+    if "vivid" in loss:
+        return loss
+    if s.fmt == "gif":
+        fix = "GIF only has 256 colours: use WebP, JPEG or PNG for photos"
+    elif s.lossy:
+        fix = "Raise the quality" if s.quality < HQ_444 else "Use lossless WebP or PNG for this picture"
+    else:
+        fix = ""
+    return f"compared with the original, {loss}. {fix}".rstrip(". ")
 
 
 def over_cap_note(s: Settings, cap_kb: int) -> str:
@@ -719,8 +787,9 @@ def render_crop(img: Image.Image, box, s, out_size, sharpen=False, mask_fn=None,
         if fill == "checker":
             canvas = checkerboard((out_w, main_h))
         else:
-            c = color if recolor else hex_to_rgb(s.ext_fill) if plain else (hex_to_rgb(fill) if isinstance(fill, str) else
-                                       tuple(int(v) for v in np.median(np.asarray(real).reshape(-1, 3), 0)))
+            c = color if recolor else hex_to_rgb(s.ext_fill) if plain else (
+                hex_to_rgb(fill) if isinstance(fill, str) else
+                tuple(int(v) for v in np.median(np.asarray(real).reshape(-1, 3), 0)))
             canvas = Image.new("RGB", (out_w, main_h), c)
         canvas.paste(real, (off_x, off_y))
     if lengthen and out_h > canvas.height:
@@ -748,6 +817,7 @@ class Output:
     status: str = "ok"
     note: str = ""
     mime: str = "image/webp"
+    warning: str = ""              # colour or detail lost compared with the original (also part of note)
 
     @property
     def folder(self):
@@ -790,10 +860,7 @@ def make_crop(src, filename, s: Settings, base: str, manual_box=None, bytes_in=0
         if manual_box:
             box, how = fit_ratio(manual_box, s.crop.ratio, full, pad), "manual"
         else:
-            face = detect_face(small) if (s.anchor == "face" and s.crop.ratio) else None
-            face = tuple(v / k0 for v in face) if face else None
-            box = auto_box(full, s.crop.ratio, s.anchor, face, s.head_frac, pad)
-            how = crop_label(full, s, face, pad)
+            box, how = auto_frame(small, full, s, pad)
         target = scaled_size((box[2] - box[0], box[3] - box[1]), s.crop.max_size)
         need = min(1.0, 1.25 * target[0] / (box[2] - box[0]))     # resolution the output needs
         if k0 < need - 1e-6:
@@ -810,22 +877,26 @@ def make_crop(src, filename, s: Settings, base: str, manual_box=None, bytes_in=0
             how = how.replace(", extended", "") + ", AI extended"
             if top_edge_busy(img, boxk):
                 how += ", check hair"
-        del img
         data, q, over = encode(out, s, s.crop_cap_kb, exif if s.keep_meta else None, icc)
+        effects = bool(s.white_bg and mask_fn) or bool(s.ai_extend and is_extended(box, full))
+        loss = check_quality(img, box, full, out, data, s, effects)
+        warnings = [n] if (n := img.info.get(quality.COLOUR_NOTE)) else []
+        del img
         note = []
         if out.size[0] < s.crop.max_size[0]:
             note.append("smaller than target, kept source resolution")
         if over:
             note.append(over_cap_note(s, s.crop_cap_kb))
-        elif q and q < min(LOW_QUALITY, s.quality):
-            note.append(f"size cap lowered quality to {q}: colours and detail may suffer. Raise the cap, or set "
-                        "it to 0 for no cap")
+        capped = q if q and q < s.quality else None
+        if loss or (capped and capped < LOW_QUALITY):
+            warnings.append(loss_note(loss, s, capped))
+        note += warnings
         ai = "cut-out" if (s.white_bg and mask_fn) else "extend" if (s.ai_extend and extend_fn) else "off"
         timing.log("convert" if loaded is None else "edit", time.perf_counter() - t0, filename,
                    full[0] * full[1] / 1e6, f"ai={ai}; {s.fmt} {s.crop.slug} {out.size[0]}x{out.size[1]}")
         return Output(filename, s.crop.slug, output_name(base, s, s.crop.slug, out.size), data,
                       full, out.size, bytes_in, len(data), q, how, box,
-                      "over cap" if over else "ok", "; ".join(note), s.mime)
+                      "over cap" if over else "ok", "; ".join(note), s.mime, "; ".join(warnings))
     except Exception as e:
         return Output(filename, s.crop.slug, "", None, None, None, bytes_in, status="error", note=str(e))
 
@@ -896,11 +967,29 @@ def find_duplicates(sources: list[Source], s: Settings):
     return conflicts
 
 
-def apply_choice(conflict: list[Source], choice: str):
-    """choice = id of the source to keep, or 'all' to keep every one with -2, -3 suffixes."""
+def names_in_use(sources: list[Source]) -> set[str]:
+    return {x.base.lower() for x in sources}
+
+
+def apply_choice(conflict: list[Source], choice: str, taken: set[str]):
+    """choice = id of the source to keep, or 'all' to keep every one with -2, -3 suffixes.
+    taken = names_in_use(all sources): numbers that would give another photo's name are passed over,
+    so no photo overwrites another (Jane.jpg + Jane.png next to "Jane 2.jpg")."""
+    n = 1
     for i, src in enumerate(conflict):
         if choice == "all":
             if i:
-                src.base = f"{src.base}-{i + 1}"
+                n += 1
+                while f"{src.base}-{n}".lower() in taken:
+                    n += 1
+                src.base = f"{src.base}-{n}"
+                taken.add(src.base.lower())
         elif src.id != choice:
             src.duplicate_of = f"name clash, kept {next(x.filename for x in conflict if x.id == choice)}"
+
+
+def duplicate_rows(sources: list[Source]) -> list[Output]:
+    """Report rows for the photos left out as duplicates."""
+    return [Output(x.filename, "-", "", None, x.dims, None, x.nbytes, status="skipped",
+                   note=x.duplicate_of if x.duplicate_of.startswith("name clash") else f"duplicate of {x.duplicate_of}")
+            for x in sources if x.duplicate_of]

@@ -4,6 +4,50 @@ All notable changes to Mosaic Photo-Editor. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and versions follow
 [Semantic Versioning](https://semver.org/).
 
+## [2.0.0] - Unreleased
+
+### Added
+- Local API (`mosaic/api/`) for the new interface. It listens on this computer only and needs a token that
+  changes at every launch.
+- Every finished file is compared with the original photo. If colours shift or fine detail is lost, the result
+  says so and what to change.
+- **New interface** (`web/`, React). The photo is in the centre and the settings are on the right. The crop
+  editor shows the result while you drag. Light and dark theme. It has everything the earlier one had, and:
+  - Batch: **Cancel**, and the run goes on while you use the Upload page.
+  - Drop whole folders on Upload.
+  - The full crop editor in Batch, with buttons and keys to go to the next photo.
+- **Updates in the app.** It checks GitHub for a newer version when it opens, shows what changed, and installs it
+  while you work. A version that can't start is undone. Copies that run from the source code never change.
+- Installing takes one line in Terminal, without git.
+- The installer downloads the ready-made interface that matches your copy of the code; `--build-web` builds it
+  on your Mac instead.
+
+### Changed
+- macOS 13.3 and Python 3.11 are now the oldest supported versions. Run `./scripts/install.sh` after updating;
+  until then the app only shows a reminder to do so.
+- Docker uses the new interface.
+- Logic moved out of the interface into `mosaic/options.py`, `adjustments.py`,
+  `sources.py`, `render.py` and `batch.py`. Saved crops and settings files keep their format.
+
+### Removed
+- The Streamlit interface (`app.py`, `mosaic/ui/`) and its packages. The installer removes them from the app's
+  Python environment.
+
+### Fixed
+- The app now also stops its server when it is ended by a signal, such as `kill`.
+- **Hold to empty Input and Output** no longer deletes files for good if the Trash can't be used.
+- Extend canvas with AI: a faint light or dark band could show in a studio backdrop along the photo's old
+  edge. New areas now start from the exact backdrop colour and follow its light, without steps.
+- Photos taken in Adobe RGB came out dull when the camera only noted it in EXIF, without a colour profile.
+- Print (CMYK) photos without a colour profile had wrong colours. They now use the macOS standard CMYK
+  profile, with a note that colours are an estimate.
+- A damaged colour profile, or a colour space the photo doesn't name, is now reported.
+- JPEG keeps full colour detail at every quality when the file fits the size cap (files are about 15-20%
+  larger). GIF colours are closer to the photo.
+- Duplicates: **Keep all** could give a photo a name that another photo already had, so one file was
+  missing from the output.
+- Batch previews look for faces at the same size as the converted files, so both are framed alike.
+
 ## [1.2.0] - 2026-12-05
 
 ### Added

@@ -84,6 +84,19 @@ def write_json(path: Path, value) -> None:
         pass
 
 
+def write_bytes(path: Path, data: bytes) -> None:
+    """Write a converted file. It gets its name only when complete, so stopping half-way (Cmd+Q
+    during a batch) never leaves a damaged file that a later run would skip."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_name(f".{path.name}.part")
+    try:
+        tmp.write_bytes(data)
+        os.replace(tmp, path)
+    except BaseException:
+        tmp.unlink(missing_ok=True)
+        raise
+
+
 def is_inside(path: Path, folder: Path) -> bool:
     try:
         path.resolve().relative_to(folder.resolve())
@@ -102,8 +115,8 @@ def empty_folder(folder: Path, to_trash: bool = True) -> tuple[int, list[str]]:
     if to_trash and not IN_DOCKER:
         try:
             from send2trash import send2trash as trash
-        except ImportError:
-            trash = None
+        except ImportError:                 # never delete for good what was meant for the Trash
+            return 0, [f"{folder.name}: the Trash can't be used. Run ./scripts/install.sh to repair the app."]
     for entry in list(folder.iterdir()):
         if entry.name == ".DS_Store":
             entry.unlink(missing_ok=True)

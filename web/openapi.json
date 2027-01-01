@@ -1,0 +1,4793 @@
+{
+  "components": {
+    "schemas": {
+      "Added": {
+        "properties": {
+          "added": {
+            "title": "Added",
+            "type": "integer"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "added",
+          "message"
+        ],
+        "title": "Added",
+        "type": "object"
+      },
+      "BatchResult": {
+        "properties": {
+          "bytes_out": {
+            "title": "Bytes Out",
+            "type": "integer"
+          },
+          "converted": {
+            "title": "Converted",
+            "type": "integer"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "not_started": {
+            "title": "Not Started",
+            "type": "integer"
+          },
+          "report": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Report"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/ReportRow"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "seconds": {
+            "title": "Seconds",
+            "type": "number"
+          }
+        },
+        "required": [
+          "seconds",
+          "folder",
+          "report",
+          "converted",
+          "not_started",
+          "bytes_out",
+          "rows"
+        ],
+        "title": "BatchResult",
+        "type": "object"
+      },
+      "Body_color_reference_api_color_reference_post": {
+        "properties": {
+          "file": {
+            "contentMediaType": "application/octet-stream",
+            "format": "binary",
+            "title": "File",
+            "type": "string"
+          }
+        },
+        "required": [
+          "file"
+        ],
+        "title": "Body_color_reference_api_color_reference_post",
+        "type": "object"
+      },
+      "Body_upload_api_items_upload_post": {
+        "properties": {
+          "files": {
+            "items": {
+              "contentMediaType": "application/octet-stream",
+              "format": "binary",
+              "type": "string"
+            },
+            "title": "Files",
+            "type": "array"
+          }
+        },
+        "required": [
+          "files"
+        ],
+        "title": "Body_upload_api_items_upload_post",
+        "type": "object"
+      },
+      "Bootstrap": {
+        "properties": {
+          "ai_available": {
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "ai_hint": {
+            "title": "Ai Hint",
+            "type": "string"
+          },
+          "api_version": {
+            "title": "Api Version",
+            "type": "integer"
+          },
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "batch_job": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a batch that is still running, e.g. after the page was reloaded",
+            "title": "Batch Job"
+          },
+          "can_pick": {
+            "title": "Can Pick",
+            "type": "boolean"
+          },
+          "can_quit": {
+            "title": "Can Quit",
+            "type": "boolean"
+          },
+          "can_reveal": {
+            "title": "Can Reveal",
+            "type": "boolean"
+          },
+          "cap_advice": {
+            "items": {
+              "$ref": "#/components/schemas/CapAdvice"
+            },
+            "title": "Cap Advice",
+            "type": "array"
+          },
+          "defaults": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/Draft"
+            },
+            "title": "Defaults",
+            "type": "object"
+          },
+          "events_url": {
+            "title": "Events Url",
+            "type": "string"
+          },
+          "face_detection": {
+            "title": "Face Detection",
+            "type": "boolean"
+          },
+          "formats": {
+            "items": {
+              "$ref": "#/components/schemas/FormatView"
+            },
+            "title": "Formats",
+            "type": "array"
+          },
+          "in_docker": {
+            "title": "In Docker",
+            "type": "boolean"
+          },
+          "input_extensions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Input Extensions",
+            "type": "array"
+          },
+          "max_upload_bytes": {
+            "title": "Max Upload Bytes",
+            "type": "integer"
+          },
+          "presets": {
+            "items": {
+              "$ref": "#/components/schemas/PresetView"
+            },
+            "title": "Presets",
+            "type": "array"
+          },
+          "theme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme",
+            "type": "string"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "app",
+          "version",
+          "api_version",
+          "theme",
+          "presets",
+          "formats",
+          "cap_advice",
+          "defaults",
+          "input_extensions",
+          "max_upload_bytes",
+          "ai_available",
+          "ai_hint",
+          "face_detection",
+          "can_pick",
+          "can_reveal",
+          "can_quit",
+          "in_docker",
+          "batch_job",
+          "events_url"
+        ],
+        "title": "Bootstrap",
+        "type": "object"
+      },
+      "ByPixels": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "const": "pixels",
+            "title": "By",
+            "type": "string"
+          },
+          "height": {
+            "default": 1500,
+            "maximum": 10000.0,
+            "minimum": 16.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "width": {
+            "default": 1200,
+            "maximum": 10000.0,
+            "minimum": 16.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "by"
+        ],
+        "title": "ByPixels",
+        "type": "object"
+      },
+      "ByRatio": {
+        "additionalProperties": false,
+        "properties": {
+          "by": {
+            "const": "ratio",
+            "default": "ratio",
+            "title": "By",
+            "type": "string"
+          },
+          "height": {
+            "default": 5,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Height",
+            "type": "integer"
+          },
+          "max_width": {
+            "default": 1200,
+            "maximum": 10000.0,
+            "minimum": 16.0,
+            "title": "Max Width",
+            "type": "integer"
+          },
+          "width": {
+            "default": 4,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Width",
+            "type": "integer"
+          }
+        },
+        "title": "ByRatio",
+        "type": "object"
+      },
+      "CapAdvice": {
+        "properties": {
+          "cap": {
+            "title": "Cap",
+            "type": "string"
+          },
+          "use": {
+            "title": "Use",
+            "type": "string"
+          }
+        },
+        "required": [
+          "use",
+          "cap"
+        ],
+        "title": "CapAdvice",
+        "type": "object"
+      },
+      "Color": {
+        "properties": {
+          "color": {
+            "title": "Color",
+            "type": "string"
+          }
+        },
+        "required": [
+          "color"
+        ],
+        "title": "Color",
+        "type": "object"
+      },
+      "Conflict": {
+        "properties": {
+          "choice": {
+            "title": "Choice",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "options": {
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "title": "Options",
+            "type": "array"
+          }
+        },
+        "required": [
+          "name",
+          "choice",
+          "options"
+        ],
+        "title": "Conflict",
+        "type": "object"
+      },
+      "Context": {
+        "additionalProperties": false,
+        "description": "Settings plus the answers to 'same name, different files': name -> photo id to keep, or 'all'.",
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "title": "Context",
+        "type": "object"
+      },
+      "ConvertRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "save_report": {
+            "default": false,
+            "title": "Save Report",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "title": "ConvertRequest",
+        "type": "object"
+      },
+      "CropBox": {
+        "additionalProperties": false,
+        "properties": {
+          "box": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "number"
+              }
+            ],
+            "title": "Box",
+            "type": "array"
+          },
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "page": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "batch"
+            ],
+            "title": "Page",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "required": [
+          "box"
+        ],
+        "title": "CropBox",
+        "type": "object"
+      },
+      "CropStep": {
+        "additionalProperties": false,
+        "properties": {
+          "action": {
+            "enum": [
+              "more",
+              "less",
+              "left",
+              "right",
+              "in",
+              "out",
+              "reset"
+            ],
+            "title": "Action",
+            "type": "string"
+          },
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "page": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "batch"
+            ],
+            "title": "Page",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "title": "CropStep",
+        "type": "object"
+      },
+      "Draft": {
+        "additionalProperties": false,
+        "description": "Every choice in the settings panel. Custom size is either by ratio or by pixels, never both.",
+        "properties": {
+          "add_dims": {
+            "default": false,
+            "title": "Add Dims",
+            "type": "boolean"
+          },
+          "add_variant": {
+            "default": true,
+            "title": "Add Variant",
+            "type": "boolean"
+          },
+          "anchor": {
+            "default": "face",
+            "enum": [
+              "face",
+              "top",
+              "center"
+            ],
+            "title": "Anchor",
+            "type": "string"
+          },
+          "background_color": {
+            "default": "#FFFFFF",
+            "title": "Background Color",
+            "type": "string"
+          },
+          "background_consent": {
+            "default": false,
+            "description": "the person said yes to using AI on the background",
+            "title": "Background Consent",
+            "type": "boolean"
+          },
+          "background_headroom": {
+            "default": true,
+            "title": "Background Headroom",
+            "type": "boolean"
+          },
+          "cap_kb": {
+            "anyOf": [
+              {
+                "maximum": 20000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = recommended for the shape, 0 = no cap",
+            "title": "Cap Kb"
+          },
+          "clean_names": {
+            "default": true,
+            "title": "Clean Names",
+            "type": "boolean"
+          },
+          "custom_label": {
+            "default": "custom",
+            "maxLength": 60,
+            "title": "Custom Label",
+            "type": "string"
+          },
+          "custom_size": {
+            "default": {
+              "by": "ratio",
+              "height": 5,
+              "max_width": 1200,
+              "width": 4
+            },
+            "discriminator": {
+              "mapping": {
+                "pixels": "#/components/schemas/ByPixels",
+                "ratio": "#/components/schemas/ByRatio"
+              },
+              "propertyName": "by"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ByRatio"
+              },
+              {
+                "$ref": "#/components/schemas/ByPixels"
+              }
+            ],
+            "title": "Custom Size"
+          },
+          "extend": {
+            "default": false,
+            "title": "Extend",
+            "type": "boolean"
+          },
+          "extend_bottom": {
+            "default": 0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Extend Bottom",
+            "type": "integer"
+          },
+          "extend_color": {
+            "default": "#FFFFFF",
+            "title": "Extend Color",
+            "type": "string"
+          },
+          "extend_fill": {
+            "default": "ai",
+            "enum": [
+              "ai",
+              "plain"
+            ],
+            "title": "Extend Fill",
+            "type": "string"
+          },
+          "extend_side": {
+            "default": 0,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Extend Side",
+            "type": "integer"
+          },
+          "extend_top": {
+            "default": 10,
+            "maximum": 50.0,
+            "minimum": 0.0,
+            "title": "Extend Top",
+            "type": "integer"
+          },
+          "fmt": {
+            "default": "webp",
+            "enum": [
+              "webp",
+              "jpeg",
+              "png",
+              "gif"
+            ],
+            "title": "Fmt",
+            "type": "string"
+          },
+          "head_percent": {
+            "default": 38,
+            "maximum": 55.0,
+            "minimum": 25.0,
+            "title": "Head Percent",
+            "type": "integer"
+          },
+          "head_size": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = on for Profile, off for other shapes",
+            "title": "Head Size"
+          },
+          "keep_meta": {
+            "default": false,
+            "title": "Keep Meta",
+            "type": "boolean"
+          },
+          "longest_side": {
+            "default": 2400,
+            "maximum": 10000.0,
+            "minimum": 16.0,
+            "title": "Longest Side",
+            "type": "integer"
+          },
+          "lossless": {
+            "default": false,
+            "title": "Lossless",
+            "type": "boolean"
+          },
+          "prefix": {
+            "default": "",
+            "maxLength": 100,
+            "title": "Prefix",
+            "type": "string"
+          },
+          "quality": {
+            "default": 82,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Quality",
+            "type": "integer"
+          },
+          "replace_background": {
+            "default": false,
+            "title": "Replace Background",
+            "type": "boolean"
+          },
+          "shape": {
+            "default": "full",
+            "enum": [
+              "profile",
+              "landscape",
+              "hero",
+              "social",
+              "square",
+              "full",
+              "custom"
+            ],
+            "title": "Shape",
+            "type": "string"
+          },
+          "sharpen": {
+            "default": true,
+            "title": "Sharpen",
+            "type": "boolean"
+          }
+        },
+        "title": "Draft",
+        "type": "object"
+      },
+      "Editor": {
+        "description": "Everything the crop editor needs. All boxes are in pixels of the full-size photo.",
+        "properties": {
+          "auto_box": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Auto Box",
+            "type": "array"
+          },
+          "box": {
+            "maxItems": 4,
+            "minItems": 4,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Box",
+            "type": "array"
+          },
+          "eye_line": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Eye Line"
+          },
+          "fill": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Fill"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "manual": {
+            "title": "Manual",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "pad": {
+            "maxItems": 3,
+            "minItems": 3,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Pad",
+            "type": "array"
+          },
+          "photo_url": {
+            "title": "Photo Url",
+            "type": "string"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "size": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Size",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "size",
+          "ratio",
+          "pad",
+          "box",
+          "auto_box",
+          "manual",
+          "eye_line",
+          "fill",
+          "photo_url"
+        ],
+        "title": "Editor",
+        "type": "object"
+      },
+      "Emptied": {
+        "properties": {
+          "errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Errors",
+            "type": "array"
+          },
+          "removed": {
+            "title": "Removed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "removed",
+          "errors"
+        ],
+        "title": "Emptied",
+        "type": "object"
+      },
+      "EmptyFolders": {
+        "additionalProperties": false,
+        "properties": {
+          "confirm": {
+            "const": "empty input and output",
+            "title": "Confirm",
+            "type": "string"
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "title": "EmptyFolders",
+        "type": "object"
+      },
+      "Folder": {
+        "properties": {
+          "exists": {
+            "title": "Exists",
+            "type": "boolean"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "label",
+          "exists"
+        ],
+        "title": "Folder",
+        "type": "object"
+      },
+      "FolderChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "path": {
+            "anyOf": [
+              {
+                "maxLength": 4096,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null = the default destination",
+            "title": "Path"
+          },
+          "which": {
+            "enum": [
+              "origin",
+              "destination"
+            ],
+            "title": "Which",
+            "type": "string"
+          }
+        },
+        "required": [
+          "which"
+        ],
+        "title": "FolderChoice",
+        "type": "object"
+      },
+      "FolderPick": {
+        "additionalProperties": false,
+        "properties": {
+          "which": {
+            "enum": [
+              "origin",
+              "destination"
+            ],
+            "title": "Which",
+            "type": "string"
+          }
+        },
+        "required": [
+          "which"
+        ],
+        "title": "FolderPick",
+        "type": "object"
+      },
+      "Folders": {
+        "properties": {
+          "can_pick": {
+            "title": "Can Pick",
+            "type": "boolean"
+          },
+          "default_destination": {
+            "$ref": "#/components/schemas/Folder"
+          },
+          "destination": {
+            "$ref": "#/components/schemas/Folder"
+          },
+          "destination_is_default": {
+            "title": "Destination Is Default",
+            "type": "boolean"
+          },
+          "origin": {
+            "$ref": "#/components/schemas/Folder"
+          },
+          "recent_destinations": {
+            "items": {
+              "$ref": "#/components/schemas/Folder"
+            },
+            "title": "Recent Destinations",
+            "type": "array"
+          },
+          "recent_origins": {
+            "items": {
+              "$ref": "#/components/schemas/Folder"
+            },
+            "title": "Recent Origins",
+            "type": "array"
+          }
+        },
+        "required": [
+          "origin",
+          "destination",
+          "destination_is_default",
+          "default_destination",
+          "recent_origins",
+          "recent_destinations",
+          "can_pick"
+        ],
+        "title": "Folders",
+        "type": "object"
+      },
+      "FormatView": {
+        "properties": {
+          "help": {
+            "title": "Help",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "label",
+          "help"
+        ],
+        "title": "FormatView",
+        "type": "object"
+      },
+      "Grid": {
+        "description": "ready = false: the filter or sorting needs every crop first; ask again when the job is done.\njob = previews still being made for this page; each arrives as a 'preview' event.",
+        "properties": {
+          "job": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/JobView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "page": {
+            "title": "Page",
+            "type": "integer"
+          },
+          "pages": {
+            "title": "Pages",
+            "type": "integer"
+          },
+          "ready": {
+            "title": "Ready",
+            "type": "boolean"
+          },
+          "tiles": {
+            "items": {
+              "$ref": "#/components/schemas/Tile"
+            },
+            "title": "Tiles",
+            "type": "array"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          },
+          "unfiltered": {
+            "title": "Unfiltered",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "ready",
+          "tiles",
+          "total",
+          "unfiltered",
+          "page",
+          "pages",
+          "job"
+        ],
+        "title": "Grid",
+        "type": "object"
+      },
+      "GridQuery": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "filter": {
+            "default": "all",
+            "enum": [
+              "all",
+              "attention",
+              "no_face",
+              "adjusted",
+              "not_adjusted",
+              "seen",
+              "new"
+            ],
+            "title": "Filter",
+            "type": "string"
+          },
+          "page": {
+            "default": 1,
+            "minimum": 1.0,
+            "title": "Page",
+            "type": "integer"
+          },
+          "search": {
+            "default": "",
+            "maxLength": 200,
+            "title": "Search",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          },
+          "sort": {
+            "default": "name",
+            "enum": [
+              "name",
+              "name_desc",
+              "newest",
+              "oldest",
+              "largest",
+              "attention"
+            ],
+            "title": "Sort",
+            "type": "string"
+          }
+        },
+        "title": "GridQuery",
+        "type": "object"
+      },
+      "Health": {
+        "properties": {
+          "api_version": {
+            "title": "Api Version",
+            "type": "integer"
+          },
+          "app": {
+            "title": "App",
+            "type": "string"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "app",
+          "api_version"
+        ],
+        "title": "Health",
+        "type": "object"
+      },
+      "ItemView": {
+        "properties": {
+          "browsed": {
+            "title": "Browsed",
+            "type": "boolean"
+          },
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "bytes",
+          "size",
+          "error",
+          "browsed"
+        ],
+        "title": "ItemView",
+        "type": "object"
+      },
+      "JobDetail": {
+        "properties": {
+          "batch": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BatchResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "file_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Url"
+          },
+          "job": {
+            "$ref": "#/components/schemas/JobView"
+          },
+          "scan": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ScanView"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "job"
+        ],
+        "title": "JobDetail",
+        "type": "object"
+      },
+      "JobView": {
+        "properties": {
+          "current": {
+            "title": "Current",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "integer"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "kind": {
+            "title": "Kind",
+            "type": "string"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          },
+          "state": {
+            "enum": [
+              "queued",
+              "running",
+              "cancelling",
+              "cancelled",
+              "done",
+              "failed"
+            ],
+            "title": "State",
+            "type": "string"
+          },
+          "total": {
+            "title": "Total",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "done",
+          "total",
+          "current",
+          "message",
+          "error"
+        ],
+        "title": "JobView",
+        "type": "object"
+      },
+      "NewVersion": {
+        "properties": {
+          "notes": {
+            "items": {
+              "$ref": "#/components/schemas/Notes"
+            },
+            "title": "Notes",
+            "type": "array"
+          },
+          "size": {
+            "title": "Size",
+            "type": "integer"
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "version",
+          "size",
+          "notes"
+        ],
+        "title": "NewVersion",
+        "type": "object"
+      },
+      "Notes": {
+        "properties": {
+          "items": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "items"
+        ],
+        "title": "Notes",
+        "type": "object"
+      },
+      "Ok": {
+        "properties": {
+          "ok": {
+            "default": true,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "title": "Ok",
+        "type": "object"
+      },
+      "PhotoContext": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "page": {
+            "default": "upload",
+            "enum": [
+              "upload",
+              "batch"
+            ],
+            "title": "Page",
+            "type": "string"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "title": "PhotoContext",
+        "type": "object"
+      },
+      "Preferences": {
+        "additionalProperties": false,
+        "properties": {
+          "theme": {
+            "enum": [
+              "light",
+              "dark"
+            ],
+            "title": "Theme",
+            "type": "string"
+          }
+        },
+        "required": [
+          "theme"
+        ],
+        "title": "Preferences",
+        "type": "object"
+      },
+      "PresetView": {
+        "properties": {
+          "cap_kb": {
+            "title": "Cap Kb",
+            "type": "integer"
+          },
+          "max_size": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Max Size"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "slug": {
+            "title": "Slug",
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "name",
+          "ratio",
+          "max_size",
+          "cap_kb"
+        ],
+        "title": "PresetView",
+        "type": "object"
+      },
+      "Problem": {
+        "properties": {
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "title": "Problem",
+        "type": "object"
+      },
+      "Processing": {
+        "properties": {
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "job": {
+            "$ref": "#/components/schemas/JobView"
+          },
+          "left_out": {
+            "description": "photo ids left out: duplicates, and files not kept in a name clash",
+            "items": {
+              "type": "string"
+            },
+            "title": "Left Out",
+            "type": "array"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "unreadable": {
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "title": "Unreadable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "job",
+          "conflicts",
+          "skipped",
+          "unreadable",
+          "left_out"
+        ],
+        "title": "Processing",
+        "type": "object"
+      },
+      "Rendered": {
+        "description": "One finished photo (page 'upload') or its preview (page 'batch').",
+        "properties": {
+          "attention": {
+            "title": "Attention",
+            "type": "boolean"
+          },
+          "before_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Url"
+          },
+          "bytes_in": {
+            "title": "Bytes In",
+            "type": "integer"
+          },
+          "bytes_out": {
+            "title": "Bytes Out",
+            "type": "integer"
+          },
+          "download_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Download Url"
+          },
+          "filename": {
+            "title": "Filename",
+            "type": "string"
+          },
+          "folder": {
+            "title": "Folder",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "image_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Image Url"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "manual": {
+            "title": "Manual",
+            "type": "boolean"
+          },
+          "mime": {
+            "title": "Mime",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "size": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Size"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_size": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Size"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          },
+          "warning": {
+            "default": "",
+            "title": "Warning",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "source",
+          "status",
+          "note",
+          "label",
+          "attention",
+          "manual",
+          "seen",
+          "filename",
+          "folder",
+          "mime",
+          "source_size",
+          "size",
+          "bytes_in",
+          "bytes_out",
+          "quality",
+          "image_url",
+          "thumb_url",
+          "before_url",
+          "download_url"
+        ],
+        "title": "Rendered",
+        "type": "object"
+      },
+      "ReportRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "job_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a finished batch",
+            "title": "Job Id"
+          },
+          "scan_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "a folder that has not been converted",
+            "title": "Scan Id"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "title": "ReportRequest",
+        "type": "object"
+      },
+      "ReportRow": {
+        "properties": {
+          "crop": {
+            "title": "Crop",
+            "type": "string"
+          },
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "output": {
+            "title": "Output",
+            "type": "string"
+          },
+          "output_dimensions": {
+            "title": "Output Dimensions",
+            "type": "string"
+          },
+          "output_kb": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Kb"
+          },
+          "quality": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quality"
+          },
+          "saved_pct": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Saved Pct"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          },
+          "source_dimensions": {
+            "title": "Source Dimensions",
+            "type": "string"
+          },
+          "source_kb": {
+            "title": "Source Kb",
+            "type": "number"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          },
+          "variant": {
+            "title": "Variant",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "output",
+          "variant",
+          "source_dimensions",
+          "output_dimensions",
+          "source_kb",
+          "output_kb",
+          "saved_pct",
+          "quality",
+          "crop",
+          "status",
+          "note"
+        ],
+        "title": "ReportRow",
+        "type": "object"
+      },
+      "Resolved": {
+        "description": "What a draft means, for the captions and disabled fields in the panel.",
+        "properties": {
+          "ai_missing": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Missing"
+          },
+          "cap_kb": {
+            "title": "Cap Kb",
+            "type": "integer"
+          },
+          "enabled": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Enabled",
+            "type": "object"
+          },
+          "extend_limits": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Extend Limits",
+            "type": "object"
+          },
+          "head_size": {
+            "title": "Head Size",
+            "type": "boolean"
+          },
+          "max_size": {
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "title": "Max Size",
+            "type": "array"
+          },
+          "ratio": {
+            "anyOf": [
+              {
+                "maxItems": 2,
+                "minItems": 2,
+                "prefixItems": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "integer"
+                  }
+                ],
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ratio"
+          },
+          "recommended_cap_kb": {
+            "title": "Recommended Cap Kb",
+            "type": "integer"
+          },
+          "shape_slug": {
+            "title": "Shape Slug",
+            "type": "string"
+          },
+          "size_caption": {
+            "title": "Size Caption",
+            "type": "string"
+          }
+        },
+        "required": [
+          "shape_slug",
+          "ratio",
+          "max_size",
+          "size_caption",
+          "recommended_cap_kb",
+          "cap_kb",
+          "head_size",
+          "extend_limits",
+          "enabled",
+          "ai_missing"
+        ],
+        "title": "Resolved",
+        "type": "object"
+      },
+      "Reveal": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Id"
+          },
+          "target": {
+            "enum": [
+              "saved",
+              "batch",
+              "timings"
+            ],
+            "title": "Target",
+            "type": "string"
+          }
+        },
+        "required": [
+          "target"
+        ],
+        "title": "Reveal",
+        "type": "object"
+      },
+      "SamplePoint": {
+        "additionalProperties": false,
+        "properties": {
+          "item_id": {
+            "title": "Item Id",
+            "type": "string"
+          },
+          "x": {
+            "description": "share of the width",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "X",
+            "type": "number"
+          },
+          "y": {
+            "description": "share of the height",
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Y",
+            "type": "number"
+          }
+        },
+        "required": [
+          "item_id",
+          "x",
+          "y"
+        ],
+        "title": "SamplePoint",
+        "type": "object"
+      },
+      "Saved": {
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "path": {
+            "title": "Path",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "path"
+        ],
+        "title": "Saved",
+        "type": "object"
+      },
+      "ScanRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "choices": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "title": "Choices",
+            "type": "object"
+          },
+          "recursive": {
+            "default": false,
+            "title": "Recursive",
+            "type": "boolean"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/Draft",
+            "default": {
+              "add_dims": false,
+              "add_variant": true,
+              "anchor": "face",
+              "background_color": "#FFFFFF",
+              "background_consent": false,
+              "background_headroom": true,
+              "clean_names": true,
+              "custom_label": "custom",
+              "custom_size": {
+                "by": "ratio",
+                "height": 5,
+                "max_width": 1200,
+                "width": 4
+              },
+              "extend": false,
+              "extend_bottom": 0,
+              "extend_color": "#FFFFFF",
+              "extend_fill": "ai",
+              "extend_side": 0,
+              "extend_top": 10,
+              "fmt": "webp",
+              "head_percent": 38,
+              "keep_meta": false,
+              "longest_side": 2400,
+              "lossless": false,
+              "prefix": "",
+              "quality": 82,
+              "replace_background": false,
+              "shape": "full",
+              "sharpen": true
+            }
+          }
+        },
+        "title": "ScanRequest",
+        "type": "object"
+      },
+      "ScanView": {
+        "properties": {
+          "adjusted": {
+            "title": "Adjusted",
+            "type": "integer"
+          },
+          "bytes": {
+            "title": "Bytes",
+            "type": "integer"
+          },
+          "conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "title": "Conflicts",
+            "type": "array"
+          },
+          "existing": {
+            "title": "Existing",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "images": {
+            "title": "Images",
+            "type": "integer"
+          },
+          "output_folder": {
+            "title": "Output Folder",
+            "type": "string"
+          },
+          "read_errors": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Read Errors",
+            "type": "array"
+          },
+          "seen": {
+            "title": "Seen",
+            "type": "integer"
+          },
+          "skipped": {
+            "items": {
+              "$ref": "#/components/schemas/Skipped"
+            },
+            "title": "Skipped",
+            "type": "array"
+          },
+          "to_create": {
+            "title": "To Create",
+            "type": "integer"
+          },
+          "unreadable": {
+            "items": {
+              "$ref": "#/components/schemas/ItemView"
+            },
+            "title": "Unreadable",
+            "type": "array"
+          }
+        },
+        "required": [
+          "id",
+          "images",
+          "bytes",
+          "to_create",
+          "existing",
+          "seen",
+          "adjusted",
+          "conflicts",
+          "skipped",
+          "unreadable",
+          "read_errors",
+          "output_folder"
+        ],
+        "title": "ScanView",
+        "type": "object"
+      },
+      "Skipped": {
+        "properties": {
+          "note": {
+            "title": "Note",
+            "type": "string"
+          },
+          "source": {
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "note"
+        ],
+        "title": "Skipped",
+        "type": "object"
+      },
+      "Status": {
+        "properties": {
+          "ai_available": {
+            "title": "Ai Available",
+            "type": "boolean"
+          },
+          "ai_device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ai Device"
+          },
+          "ai_state": {
+            "title": "Ai State",
+            "type": "string"
+          },
+          "history_count": {
+            "title": "History Count",
+            "type": "integer"
+          },
+          "history_days": {
+            "title": "History Days",
+            "type": "integer"
+          },
+          "input_files": {
+            "title": "Input Files",
+            "type": "integer"
+          },
+          "output_files": {
+            "title": "Output Files",
+            "type": "integer"
+          },
+          "timings": {
+            "items": {
+              "$ref": "#/components/schemas/TimingRow"
+            },
+            "title": "Timings",
+            "type": "array"
+          },
+          "timings_url": {
+            "title": "Timings Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "ai_available",
+          "ai_state",
+          "ai_device",
+          "input_files",
+          "output_files",
+          "history_count",
+          "history_days",
+          "timings",
+          "timings_url"
+        ],
+        "title": "Status",
+        "type": "object"
+      },
+      "Tile": {
+        "properties": {
+          "attention": {
+            "title": "Attention",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "manual": {
+            "title": "Manual",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "seen": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Seen"
+          },
+          "thumb_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Thumb Url"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "label",
+          "attention",
+          "manual",
+          "seen",
+          "thumb_url"
+        ],
+        "title": "Tile",
+        "type": "object"
+      },
+      "TimingRow": {
+        "properties": {
+          "average_s": {
+            "title": "Average S",
+            "type": "number"
+          },
+          "median_s": {
+            "title": "Median S",
+            "type": "number"
+          },
+          "runtime": {
+            "title": "Runtime",
+            "type": "string"
+          },
+          "step": {
+            "title": "Step",
+            "type": "string"
+          },
+          "times": {
+            "title": "Times",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "step",
+          "runtime",
+          "times",
+          "median_s",
+          "average_s"
+        ],
+        "title": "TimingRow",
+        "type": "object"
+      },
+      "UpdateView": {
+        "properties": {
+          "available": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NewVersion"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "can_install": {
+            "title": "Can Install",
+            "type": "boolean"
+          },
+          "can_restart": {
+            "title": "Can Restart",
+            "type": "boolean"
+          },
+          "checked": {
+            "title": "Checked",
+            "type": "boolean"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "failed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "version that was undone because it could not start",
+            "title": "Failed"
+          },
+          "how": {
+            "description": "what to do instead when can_install is false",
+            "title": "How",
+            "type": "string"
+          },
+          "job": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the installation that is running, or the last one",
+            "title": "Job"
+          },
+          "ready": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "version that is used from the next launch",
+            "title": "Ready"
+          }
+        },
+        "required": [
+          "can_install",
+          "how",
+          "checked",
+          "error",
+          "available",
+          "ready",
+          "failed",
+          "job",
+          "can_restart"
+        ],
+        "title": "UpdateView",
+        "type": "object"
+      }
+    }
+  },
+  "info": {
+    "title": "Mosaic Photo-Editor",
+    "version": "1"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/batch/scan": {
+      "post": {
+        "operationId": "scan_api_batch_scan_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Scan"
+      }
+    },
+    "/api/batch/{scan_id}/convert": {
+      "post": {
+        "operationId": "convert_api_batch__scan_id__convert_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConvertRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Convert"
+      }
+    },
+    "/api/batch/{scan_id}/query": {
+      "post": {
+        "operationId": "grid_api_batch__scan_id__query_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GridQuery"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Grid"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Grid"
+      }
+    },
+    "/api/batch/{scan_id}/summary": {
+      "post": {
+        "description": "The counts again for other settings or duplicate choices, without reading the folder.",
+        "operationId": "scan_summary_api_batch__scan_id__summary_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "scan_id",
+            "required": true,
+            "schema": {
+              "title": "Scan Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Context"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Scan Summary"
+      }
+    },
+    "/api/bootstrap": {
+      "get": {
+        "operationId": "bootstrap_api_bootstrap_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Bootstrap"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Bootstrap"
+      }
+    },
+    "/api/color/reference": {
+      "post": {
+        "description": "Another image to pick a colour from, e.g. a graphic template. It isn't added to the page.",
+        "operationId": "color_reference_api_color_reference_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_color_reference_api_color_reference_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Color Reference"
+      }
+    },
+    "/api/color/sample": {
+      "post": {
+        "operationId": "color_sample_api_color_sample_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SamplePoint"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Color"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Color Sample"
+      }
+    },
+    "/api/download/{key}": {
+      "get": {
+        "operationId": "download_api_download__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Download"
+      }
+    },
+    "/api/events": {
+      "get": {
+        "description": "The one event stream: job, result, preview, photo_error, ai, update, resync.",
+        "operationId": "events_api_events_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "last-event-id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Last-Event-Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "text/event-stream": {
+                "itemSchema": {
+                  "properties": {
+                    "data": {
+                      "type": "string"
+                    },
+                    "event": {
+                      "type": "string"
+                    },
+                    "id": {
+                      "type": "string"
+                    },
+                    "retry": {
+                      "minimum": 0,
+                      "type": "integer"
+                    }
+                  },
+                  "type": "object"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Events"
+      }
+    },
+    "/api/exports/files/{key}": {
+      "get": {
+        "operationId": "export_file_api_exports_files__key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Export File"
+      }
+    },
+    "/api/exports/report": {
+      "post": {
+        "operationId": "export_report_api_exports_report_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Export Report"
+      }
+    },
+    "/api/exports/zip": {
+      "post": {
+        "operationId": "export_zip_api_exports_zip_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Context"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Export Zip"
+      }
+    },
+    "/api/folders": {
+      "get": {
+        "operationId": "folders_api_folders_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folders"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Folders"
+      }
+    },
+    "/api/folders/pick": {
+      "post": {
+        "operationId": "pick_folder_api_folders_pick_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderPick"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folders"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Pick Folder"
+      }
+    },
+    "/api/folders/set": {
+      "post": {
+        "operationId": "set_folder_api_folders_set_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FolderChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Folders"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Set Folder"
+      }
+    },
+    "/api/health": {
+      "get": {
+        "operationId": "health_api_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Health"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Health"
+      }
+    },
+    "/api/history": {
+      "delete": {
+        "operationId": "clear_history_api_history_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Clear History"
+      }
+    },
+    "/api/items": {
+      "delete": {
+        "operationId": "clear_items_api_items_delete",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "browsed_only",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Browsed Only",
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Clear Items"
+      },
+      "get": {
+        "operationId": "items_api_items_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ItemView"
+                  },
+                  "title": "Response Items Api Items Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Items"
+      }
+    },
+    "/api/items/browse": {
+      "post": {
+        "operationId": "browse_api_items_browse_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Added"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Browse"
+      }
+    },
+    "/api/items/upload": {
+      "post": {
+        "operationId": "upload_api_items_upload_post",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_api_items_upload_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Added"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Upload"
+      }
+    },
+    "/api/items/{item_id}": {
+      "delete": {
+        "operationId": "remove_item_api_items__item_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Remove Item"
+      }
+    },
+    "/api/items/{item_id}/crop": {
+      "put": {
+        "operationId": "set_crop_api_items__item_id__crop_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CropBox"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Editor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Set Crop"
+      }
+    },
+    "/api/items/{item_id}/crop/step": {
+      "post": {
+        "operationId": "step_crop_api_items__item_id__crop_step_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CropStep"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Editor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Step Crop"
+      }
+    },
+    "/api/items/{item_id}/editor": {
+      "post": {
+        "operationId": "editor_api_items__item_id__editor_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoContext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Editor"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Editor"
+      }
+    },
+    "/api/items/{item_id}/render": {
+      "post": {
+        "operationId": "render_item_api_items__item_id__render_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhotoContext"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Rendered"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Render Item"
+      }
+    },
+    "/api/items/{item_id}/save": {
+      "post": {
+        "operationId": "save_api_items__item_id__save_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "item_id",
+            "required": true,
+            "schema": {
+              "title": "Item Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Context"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Saved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Save"
+      }
+    },
+    "/api/jobs/{job_id}": {
+      "delete": {
+        "operationId": "cancel_job_api_jobs__job_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Cancel Job"
+      },
+      "get": {
+        "operationId": "job_api_jobs__job_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "job_id",
+            "required": true,
+            "schema": {
+              "title": "Job Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobDetail"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Job"
+      }
+    },
+    "/api/media/{kind}/{key}": {
+      "get": {
+        "operationId": "media_api_media__kind___key__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "kind",
+            "required": true,
+            "schema": {
+              "enum": [
+                "photo",
+                "result",
+                "thumb",
+                "before",
+                "preview",
+                "large"
+              ],
+              "title": "Kind",
+              "type": "string"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "title": "Key",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Media"
+      }
+    },
+    "/api/preferences": {
+      "put": {
+        "operationId": "preferences_api_preferences_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Preferences"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Preferences"
+      }
+    },
+    "/api/settings/resolve": {
+      "post": {
+        "operationId": "resolve_settings_api_settings_resolve_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Resolved"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Resolve Settings"
+      }
+    },
+    "/api/system/clear-cache": {
+      "post": {
+        "operationId": "clear_cache_api_system_clear_cache_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Clear Cache"
+      }
+    },
+    "/api/system/empty-folders": {
+      "post": {
+        "description": "Moves everything in Input and Output to the Trash. The page asks for a press and hold first.",
+        "operationId": "empty_folders_api_system_empty_folders_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmptyFolders"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Emptied"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Empty Folders"
+      }
+    },
+    "/api/system/quit": {
+      "post": {
+        "operationId": "quit_app_api_system_quit_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Quit App"
+      }
+    },
+    "/api/system/reveal": {
+      "post": {
+        "operationId": "reveal_api_system_reveal_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Reveal"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Reveal"
+      }
+    },
+    "/api/system/status": {
+      "get": {
+        "operationId": "status_api_system_status_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Status"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Status"
+      }
+    },
+    "/api/timings": {
+      "delete": {
+        "operationId": "clear_timings_api_timings_delete",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Clear Timings"
+      }
+    },
+    "/api/timings.csv": {
+      "get": {
+        "operationId": "timings_csv_api_timings_csv_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Timings Csv"
+      }
+    },
+    "/api/update": {
+      "get": {
+        "operationId": "update_view_api_update_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Update View"
+      }
+    },
+    "/api/update/check": {
+      "post": {
+        "description": "Asks GitHub for the newest version. Nothing about this computer or its photos is sent.",
+        "operationId": "update_check_api_update_check_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UpdateView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Update Check"
+      }
+    },
+    "/api/update/install": {
+      "post": {
+        "operationId": "update_install_api_update_install_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JobView"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Update Install"
+      }
+    },
+    "/api/update/restart": {
+      "post": {
+        "operationId": "update_restart_api_update_restart_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Update Restart"
+      }
+    },
+    "/api/upload/process": {
+      "post": {
+        "operationId": "process_api_upload_process_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Context"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "202": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Processing"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Invalid request"
+          },
+          "default": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            },
+            "description": "Default Response"
+          }
+        },
+        "summary": "Process"
+      }
+    }
+  }
+}

@@ -99,6 +99,11 @@ def reveal(path: str) -> None:
         subprocess.Popen(args, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 
 
+def restart_app() -> None:
+    """Close the window and open the app again. Only in the window."""
+    _launcher("/restart", timeout=3)
+
+
 def quit_app() -> None:
     """Close the window (or stop the server when running in a browser)."""
     if in_window():

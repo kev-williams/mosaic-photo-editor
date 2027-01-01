@@ -23,11 +23,27 @@
 !/requirements-dev.txt
 
 # App
-!/app.py
 !/launcher.py
 !/mosaic/*.py
-!/mosaic/ui/*.py
-!/.streamlit/config.toml
+!/mosaic/api/*.py
+
+# Interface (web/public, web/out, web/.next and node_modules are made by npm and stay out)
+!/web/package.json
+!/web/package-lock.json
+!/web/tsconfig.json
+!/web/components.json
+!/web/openapi.json
+!/web/next.config.ts
+!/web/postcss.config.mjs
+!/web/eslint.config.mjs
+!/web/vitest.config.ts
+!/web/playwright.config.ts
+!/web/scripts/*.mjs
+!/web/src/**/*.ts
+!/web/src/**/*.tsx
+!/web/src/app/globals.css
+!/web/e2e/*.ts
+!/web/e2e/*.py
 
 # Scripts, Docker, tests, GitHub
 !/scripts/*.sh

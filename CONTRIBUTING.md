@@ -25,10 +25,11 @@ cd mosaic-photo-editor
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-dev.txt          # add -r requirements-ai.txt for the AI features
 git config core.hooksPath .githooks
-streamlit run app.py
+(cd web && npm ci --ignore-scripts && npm run build)      # needs Node 22.12 or later
+python launcher.py                          # add --browser to use your browser
 ```
 
-`MOSAIC_AI_FAKE=1 streamlit run app.py` swaps the AI models for simple stand-ins (an oval mask and
+`MOSAIC_AI_FAKE=1 python launcher.py` swaps the AI models for simple stand-ins (an oval mask and
 repeated edge pixels), so you can work on the interface without downloading 1 GB of models.
 
 Use `MOSAIC_PHOTOS_DIR` and `MOSAIC_STATE_DIR` to keep test runs away from your real folders.
@@ -41,14 +42,26 @@ pytest
 scripts/check-privacy.sh --all
 ```
 
+## The interface
+
+Building needs Node 22.12 or later; running the app doesn't. After a change in `web/`, run `npm run build`
+there and open the app again: it uses the newest build. After a change to the API, update the types with `python -m mosaic.api.schema > web/openapi.json` and
+`npm run types`. The checks are `npm run lint`, `npm run typecheck`, `npm test` and `npm run e2e` (first
+`npx playwright install webkit chromium`; set `MOSAIC_PYTHON` to your virtual environment's Python).
+
 ## Code layout
 
 - `mosaic/core.py` is pure image processing with no interface code, so it can be reused by a
   command-line tool or a future native app. Keep it that way.
 - `mosaic/ai.py` holds the models. Results are cached per photo; keep expensive work out of
   per-crop code paths so editing stays instant.
-- `mosaic/ui/` is the Streamlit interface. The settings panel and editors run as fragments, so a
-  click only refreshes the part of the page it affects.
+- `mosaic/options.py`, `adjustments.py`, `sources.py`, `render.py` and `batch.py` hold settings,
+  saved crops, folders, previews and batch runs. No interface code here either.
+- `mosaic/api/` is the local API for the interface (FastAPI). `security.py` checks every request,
+  `state.py` does the work, `app.py` holds the routes. `python -m mosaic.api.schema` prints the schema.
+- `web/` is the interface: a static export of Next.js that `mosaic/api/web.py` serves. Colours come
+  only from the tokens in `web/src/app/globals.css`. Python decides everything about crops, names and
+  files; the page only shows it.
 - Interface text: plain, short, no emoji. British spelling is used throughout.
 
 ## Pull requests
@@ -59,5 +72,13 @@ scripts/check-privacy.sh --all
 
 ## Releases (maintainers)
 
+Installed copies offer every release to their users the next time the app opens, so test it first. The
+`CHANGELOG.md` section of the version is what they read as "what's new": keep it plain. Releases are made from
+`main`. To withdraw a bad version, release the last good code again with a higher number.
+
+`scripts/package-app.sh` packs what the app downloads. Never remove `launcher.py --self-check`,
+`scripts/install.sh --packages-only` or the `RELEASE` file: older copies rely on them to change to a new version.
+
 Bump `__version__` in `mosaic/__init__.py`, add the version to `CHANGELOG.md`, then run
-`./scripts/release.sh`.
+`./scripts/release.sh`. CI publishes the built interface for every change on `main` in the `web-builds`
+prerelease, where the installer finds it by the git hash of `web/`; a release carries its own copy.

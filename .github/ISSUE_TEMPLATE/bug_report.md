@@ -15,7 +15,7 @@ A clear description of the problem.
 **What you expected**
 
 **Your setup**
-- Mosaic Photo-Editor version (bottom of the sidebar):
+- Mosaic Photo-Editor version (top of the app menu):
 - macOS version and Mac model (Apple silicon or Intel):
 - Window, browser or Docker:
 - AI features installed: yes / no
