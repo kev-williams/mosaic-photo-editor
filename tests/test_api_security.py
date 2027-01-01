@@ -68,7 +68,8 @@ def test_signed_addresses(c):
     r = raw(c, "GET", url, {})
     assert r.status_code == 200 and r.headers["cache-control"] == "private, no-store"
     base, sig = url.split("?")
-    for bad in (base, base + "?sig=0", url + "&x=1", base[:-1] + "0?" + sig, f"/api/items?{sig}", f"{url}&{sig}"):
+    other_photo = base[:-1] + ("1" if base.endswith("0") else "0")
+    for bad in (base, base + "?sig=0", url + "&x=1", f"{other_photo}?{sig}", f"/api/items?{sig}", f"{url}&{sig}"):
         assert raw(c, "GET", bad, {}).status_code == 401
     other = Signer("another-launch-" + "y" * 32).url(base)
     assert raw(c, "GET", other, {}).status_code == 401
